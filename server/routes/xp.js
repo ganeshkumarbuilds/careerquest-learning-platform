@@ -8,7 +8,7 @@ const { updateProgress } = require("../progress");
 
 router.use(auth);
 router.get("/dashboard", async (req, res) => {
-  const user = await User.findById(req.user.id).select("-password");
+  const user = await User.findById(req.user.id);
   if (!user) return res.status(404).json({ message: "User not found" });
   res.json(user);
 });
@@ -19,19 +19,19 @@ function invalid(message) {
 
 router.post("/complete", async (req, res) => {
   const { topic } = req.body || {};
-  const result = await updateProgress(req.user.id, async user => {
+  const result = await updateProgress(req.user.id, async (user, transaction) => {
     if (typeof topic !== "string" || !topic.startsWith("Lecture-")) invalid("Invalid lecture");
     const title = topic.slice(8);
     if (!user.completedTasks.includes(topic)) {
-      const saved = await Roadmap.findOne({ career: user.career });
+      const saved = await Roadmap.forCareer(user.career, transaction);
       const exists = saved?.topics?.length ? saved.topics.some(t => t.title === title)
         : levels[user.career]?.some(level => level.resources.some(r => r.title === title));
       if (!exists) invalid("Unknown lecture");
       user.completedTasks.push(topic);
-      user.completedLectures.addToSet(title);
+      if (!user.completedLectures.includes(title)) user.completedLectures.push(title);
       return { type: "lecture", xp: 10 };
     }
-    user.completedLectures.addToSet(title);
+    if (!user.completedLectures.includes(title)) user.completedLectures.push(title);
   });
   res.json({ success: true, ...result });
 });
@@ -52,9 +52,9 @@ router.post("/complete-task", async (req, res) => {
 
 router.post("/apply-internship", async (req, res) => {
   const { internshipId } = req.body || {};
-  if (!/^[a-f0-9]{24}$/i.test(internshipId)) invalid("Invalid internship");
-  const result = await updateProgress(req.user.id, async user => {
-    if (!await Internship.exists({ _id: internshipId, career: user.career })) invalid("Unknown internship");
+  if (typeof internshipId !== "string" || !/^[a-f0-9]{24}$/i.test(internshipId)) invalid("Invalid internship");
+  const result = await updateProgress(req.user.id, async (user, transaction) => {
+    if (!await Internship.exists(internshipId, user.career, transaction)) invalid("Unknown internship");
     const key = `internship-${internshipId}`;
     if (user.completedTasks.includes(key)) invalid("Already rewarded");
     user.completedTasks.push(key);

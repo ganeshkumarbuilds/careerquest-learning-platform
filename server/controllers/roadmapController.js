@@ -1,3 +1,4 @@
+const logError = require("../config/log-error");
 const Roadmap = require("../models/Roadmap");
 
 // Get roadmap by career
@@ -5,7 +6,7 @@ const getRoadmap = async (req, res) => {
   try {
     const { career } = req.params;
 
-    const roadmap = await Roadmap.findOne({ career });
+    const roadmap = await Roadmap.forCareer(career);
 
     if (!roadmap) {
       return res.status(404).json({
@@ -19,7 +20,7 @@ const getRoadmap = async (req, res) => {
       roadmap,
     });
   } catch (error) {
-    console.error(error);
+    logError("roadmapController", error);
 
     res.status(500).json({
       success: false,
@@ -33,7 +34,7 @@ const createRoadmap = async (req, res) => {
   try {
     const { career, topics } = req.body;
 
-    const existing = await Roadmap.findOne({ career });
+    const existing = await Roadmap.forCareer(career);
 
     if (existing) {
       return res.status(400).json({
@@ -52,7 +53,10 @@ const createRoadmap = async (req, res) => {
       roadmap,
     });
   } catch (error) {
-    console.error(error);
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(400).json({ success: false, message: "Roadmap already exists" });
+    }
+    logError("roadmapController", error);
 
     res.status(500).json({
       success: false,

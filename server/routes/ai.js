@@ -1,3 +1,4 @@
+const logError = require("../config/log-error");
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
@@ -47,7 +48,7 @@ router.post("/career-advice", async (req, res) => {
       reply: completion.choices[0].message.content,
     });
   } catch (err) {
-    console.error(err);
+    logError("ai", err);
     res.status(500).json({
       msg: "AI Error",
     });
@@ -101,7 +102,7 @@ Example:
       ticket, questions: questions.map(({ question, options }) => ({ question, options })),
     });
   } catch (err) {
-    console.error(err);
+    logError("ai", err);
 
     res.status(500).json({
       msg: "Quiz Generation Failed",
@@ -140,7 +141,7 @@ ${resumeText}`,
       review: completion.choices[0].message.content,
     });
   } catch (err) {
-    console.error(err);
+    logError("ai", err);
     res.status(500).json({
       msg: "Resume Review Failed",
     });
@@ -168,7 +169,7 @@ router.post("/interview-question", async (req, res) => {
       question: completion.choices[0].message.content,
     });
   } catch (err) {
-    console.error(err);
+    logError("ai", err);
     res.status(500).json({
       msg: "Question generation failed",
     });
@@ -238,7 +239,7 @@ Suggestions:
       feedback,
     });
   } catch (err) {
-    console.error(err);
+    logError("ai", err);
     res.status(500).json({
       msg: "Evaluation failed",
     });

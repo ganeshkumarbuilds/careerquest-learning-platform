@@ -21,7 +21,7 @@ function unlockBadges(user) {
   user.badges = [...new Set([...user.badges, ...badges])];
 }
 
-const User = require("./models/User");
+const db = require("./config/db");
 const DailyMission = require("./models/DailyMission");
 
 function recordActivity(user, type, xp, missions, now = new Date()) {
@@ -60,21 +60,22 @@ function recordActivity(user, type, xp, missions, now = new Date()) {
 }
 
 async function updateProgress(id, change) {
-  const missions = await DailyMission.find().lean();
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const user = await User.findById(id);
-    if (!user) throw Object.assign(new Error("User not found"), { status: 404 });
-    const activity = await change(user);
-    const earned = activity ? recordActivity(user, activity.type, activity.xp, missions) : 0;
-    try {
-      if (user.isModified()) await user.save();
-      return { xp: user.xp, level: user.level, streak: user.streak, badges: user.badges,
-        completedTasks: user.completedTasks, earned };
-    } catch (error) {
-      if (error.name !== "VersionError") throw error;
-    }
-  }
-  throw Object.assign(new Error("Progress changed. Please retry."), { status: 409 });
+  return db.transaction(async transaction => {
+    const record = await db.models().users.findByPk(id, {
+      attributes: { exclude: ["password"] }, transaction, lock: transaction.LOCK.UPDATE,
+    });
+    if (!record) throw Object.assign(new Error("User not found"), { status: 404 });
+
+    // Callbacks mutate arrays and daily JSON. Keep the ORM's original values intact
+    // so it detects nested changes and skips saves for duplicate completions.
+    const user = structuredClone(record.get({ plain: true }));
+    const activity = await change(user, transaction);
+    const earned = activity ? recordActivity(user, activity.type, activity.xp, await DailyMission.list(transaction)) : 0;
+    record.set(user);
+    if (record.changed()) await record.save({ transaction });
+    return { xp: user.xp, level: user.level, streak: user.streak, badges: user.badges,
+      completedTasks: user.completedTasks, earned };
+  });
 }
 
 module.exports = { recordActivity, updateProgress };

@@ -1,48 +1,22 @@
-const mongoose = require("mongoose");
+const db = require("../config/db");
 
-const internshipSchema = new mongoose.Schema(
-  {
-    career: {
-      type: String,
-      required: true,
-    },
+async function upsert(item, transaction) {
+  const [record] = await db.models().internships.bulkCreate([item], {
+    conflictAttributes: ["career", "company", "title"],
+    updateOnDuplicate: ["location", "applyLink", "stipend", "duration", "updatedAt"],
+    validate: true, transaction,
+  });
+  return record.get({ plain: true });
+}
 
-    title: {
-      type: String,
-      required: true,
-    },
+function forCareer(career) {
+  return db.models().internships.findAll({ where: { career }, order: [["insertion_order", "ASC"]], raw: true });
+}
 
-    company: {
-      type: String,
-      required: true,
-    },
+async function exists(id, career, transaction) {
+  return Boolean(await db.models().internships.findOne({
+    where: { _id: id, career }, attributes: ["_id"], raw: true, transaction,
+  }));
+}
 
-    location: {
-      type: String,
-      default: "Remote",
-    },
-
-    stipend: {
-      type: String,
-      default: "Not Disclosed",
-    },
-
-    duration: {
-      type: String,
-      default: "3 Months",
-    },
-
-    applyLink: {
-      type: String,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
-  }
-);
-
-module.exports = mongoose.model(
-  "Internship",
-  internshipSchema
-);
+module.exports = { upsert, forCareer, exists };

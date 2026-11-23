@@ -1,3 +1,4 @@
+const logError = require("../config/log-error");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -9,7 +10,7 @@ exports.register = async (req, res) => {
       return res.status(400).json({ msg: "Please complete all required fields" });
     }
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findByEmail(email);
 
     if (existingUser) {
       return res.status(400).json({
@@ -44,8 +45,8 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
-    if (error.code === 11000) return res.status(400).json({ msg: "User already exists" });
-    console.error(error);
+    if (error.name === "SequelizeUniqueConstraintError") return res.status(400).json({ msg: "User already exists" });
+    logError("authController", error);
 
     res.status(500).json({
       msg: "Server error",
@@ -60,7 +61,7 @@ exports.login = async (req, res) => {
       return res.status(400).json({ msg: "Please complete all required fields" });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findByEmail(email);
 
     if (!user) {
       return res.status(400).json({
@@ -99,7 +100,7 @@ exports.login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error);
+    logError("authController", error);
 
     res.status(500).json({
       msg: "Server error",

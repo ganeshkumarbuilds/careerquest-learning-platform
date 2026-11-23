@@ -1,8 +1,9 @@
+const logError = require("./config/log-error");
 if (require.main === module) require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
+const db = require("./config/db");
 
 const app = express();
 
@@ -31,7 +32,7 @@ app.get("/", (req, res) => {
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   const status = error.status || 500;
-  if (status >= 500) console.error(error.message);
+  if (status >= 500) logError("server", error);
   res.status(status).json({ msg: status < 500 ? error.message : "Server error" });
 });
 
@@ -39,10 +40,10 @@ module.exports = app;
 
 if (require.main === module) {
   if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
-  mongoose
-  .connect(process.env.MONGODB_URI)
+  db.connect();
+  db.checkSchema()
   .then(() => {
-    console.log("✅ MongoDB Connected");
+    console.log("✅ PostgreSQL Connected");
 
     app.listen(process.env.PORT || 5000, () => {
       console.log(
@@ -50,9 +51,10 @@ if (require.main === module) {
       );
     });
   })
-  .catch((err) => {
-    console.error("❌ MongoDB Connection Error:");
-    console.error(err.message);
+  .catch(async (err) => {
+    console.error("❌ PostgreSQL Connection Error:");
+    logError("server", err);
+    await db.close();
     process.exitCode = 1;
   });
 }

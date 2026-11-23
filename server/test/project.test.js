@@ -2,17 +2,16 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { once } = require("node:events");
-const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+const db = require("../config/db");
+const testDatabase = require("../test-support/database");
 const { jsPDF } = require("jspdf");
-const User = require("../models/User");
 const Mission = require("../models/DailyMission");
 const Internship = require("../models/Internship");
 const Job = require("../models/Job");
 const quizzes = require("../data/quiz");
 const { recordActivity } = require("../progress");
 
-let mongo, api, provider, url, token, userId;
+let closeDatabase, api, provider, url, token, userId;
 let aiReply = "";
 async function request(path, body, session = token) {
   const response = await fetch(url + "/api" + path, {
@@ -27,10 +26,7 @@ async function request(path, body, session = token) {
 }
 
 before(async () => {
-  mongo = await MongoMemoryServer.create({
-    binary: { downloadDir: require("node:path").resolve(__dirname, "../node_modules/.cache/mongodb-memory-server") },
-  });
-  await mongoose.connect(mongo.getUri());
+  closeDatabase = await testDatabase();
   provider = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ choices: [{ message: { content: aiReply } }] }));
@@ -55,12 +51,16 @@ after(async () => {
   for (const server of [api, provider]) {
     if (server) await new Promise(resolve => server.close(resolve));
   }
-  await mongoose.disconnect();
-  if (mongo) await mongo.stop();
+  if (closeDatabase) await closeDatabase();
 });
 
 test("login, validation, protected dashboard and leaderboard", async () => {
+  assert.equal((await (await fetch(url + "/")).json()).success, true);
   assert.equal((await request("/auth/login", {})).status, 400);
+  assert.equal((await request("/auth/login", { email: "learner@example.test", password: "incorrect" })).status, 400);
+  assert.equal((await request("/auth/register", {
+    name: "Duplicate", email: "learner@example.test", password: "different",
+  })).status, 400);
   assert.equal((await request("/xp/dashboard", undefined, "")).status, 401);
   const login = await request("/auth/login", { email: "learner@example.test", password: "test-password" });
   assert.ok(login.data.token);
@@ -77,6 +77,9 @@ test("career containing a slash has lectures on a fresh installation; duplicate 
   const user = (await request("/xp/dashboard")).data;
   assert.equal(user.completedLectures.length, 1);
   assert.equal(user.streak, 1);
+  assert.equal((await request("/xp/complete", { topic })).data.earned, 0);
+  const duplicate = (await request("/xp/dashboard")).data;
+  assert.deepEqual(duplicate, user);
 });
 
 test("simultaneous roadmap tasks retain both awards and reject locked tasks", async () => {
@@ -91,13 +94,17 @@ test("server grades quizzes, pays once, and ignores supplied scores", async () =
   const quiz = quizzes[0];
   const path = "/quiz/submit";
   const payload = { quizKey: "quiz-level-1", answers: quiz.questions.map(q => q.answer) };
-  assert.equal((await request("/quiz")).data.length, 7);
+  const bank = (await request("/quiz")).data;
+  assert.equal(bank.length, 7);
+  assert.deepEqual(Object.keys(bank[0].questions[0]).sort(), ["options", "q"]);
   assert.equal((await request(path, { quizKey: payload.quizKey, score: 3 })).status, 400);
   assert.equal((await request(path, payload)).data.earned, 150);
   assert.equal((await request(path, payload)).data.earned, 0);
 });
 
 test("AI feedback, generated quizzes and interview scores survive a dashboard reload", async () => {
+  aiReply = "Relevant experience";
+  assert.equal((await request("/ai/resume-review", { resumeText: "Sample resume" })).data.review, aiReply);
   aiReply = "Start by building a small portfolio.";
   assert.equal((await request("/ai/career-advice", { message: "Where should I start?" })).data.reply, aiReply);
   const questions = Array.from({ length: 5 }, (_, i) => ({ question: "Q" + i, options: ["A", "B"], answer: "B" }));
@@ -110,22 +117,29 @@ test("AI feedback, generated quizzes and interview scores survive a dashboard re
   aiReply = "**Score:** 8/10";
   const answer = { domain: "ML", question, answer: "Example answer" };
   assert.equal((await request("/ai/evaluate-answer", answer)).data.earned, 75);
+  const first = (await request("/xp/dashboard")).data;
   assert.equal((await request("/ai/evaluate-answer", answer)).data.earned, 0);
-  assert.equal((await request("/xp/dashboard")).data.interviewScore, 8);
+  assert.deepEqual((await request("/xp/dashboard")).data, first);
+  aiReply = "Score: 9/10";
+  assert.equal((await request("/ai/evaluate-answer", answer)).data.earned, 0);
+  const improved = (await request("/xp/dashboard")).data;
+  assert.equal(improved.interviewScore, 9);
+  assert.equal(improved.__v, first.__v + 1);
+  assert.equal(improved.xp, first.xp);
 });
 
 test("career recommendations, daily missions and internship awards", async () => {
-  await Mission.create({ title: "Explore Jobs", missionType: "job", xpReward: 15 });
+  await Mission.upsert({ title: "Explore Jobs", missionType: "job", xpReward: 15 });
   const role = { career: "AI/ML Engineer", title: "ML", company: "Example", applyLink: "https://example.test" };
-  await Job.create(role);
-  const internship = await Internship.create(role);
+  await Job.upsert(role);
+  const internship = await Internship.upsert(role);
   assert.equal((await request("/jobs")).data.length, 1);
   assert.equal((await request("/internships")).data.length, 1);
-  assert.equal((await request("/missions/activity", { type: "job" })).data.earned, 65);
-  assert.equal((await request("/missions/activity", { type: "job" })).data.earned, 0);
+  const daily = await Promise.all(Array.from({ length: 4 }, () => request("/missions/activity", { type: "job" })));
+  assert.deepEqual(daily.map(r => r.data.earned).sort((a,b) => a-b), [0,0,0,65]);
   assert.equal((await request("/missions")).data[0].completed, true);
-  assert.equal((await request("/xp/apply-internship", { internshipId: internship.id })).data.earned, 50);
-  assert.equal((await request("/xp/apply-internship", { internshipId: internship.id })).status, 400);
+  assert.equal((await request("/xp/apply-internship", { internshipId: internship._id })).data.earned, 50);
+  assert.equal((await request("/xp/apply-internship", { internshipId: internship._id })).status, 400);
 });
 
 test("extracts PDF and DOCX text and rejects unreadable files", async () => {
@@ -144,18 +158,26 @@ test("extracts PDF and DOCX text and rejects unreadable files", async () => {
 });
 
 test("certificate recognizes legacy lecture keys and excludes credentials", async () => {
-  await User.updateOne({ _id: userId }, { $set: { level: 7, interviewScore: 8,
-    quizzesPassed: quizzes.map(q => "quiz-level-" + q.level),
-    completedLectures: [], completedTasks: Array.from({ length: 5 }, (_, i) => "Lecture-" + i) } });
-  const { data } = await request("/certificate/check");
+  const initial = await request("/certificate/check");
+  assert.equal(initial.status, 200);
+  assert.equal(initial.data.eligible, false);
+  assert.equal(await db.models().certificates.count({ where: { user_id: userId } }), 0);
+  await db.query(`UPDATE users SET level = 7, "interviewScore" = 8, "quizzesPassed" = $2,
+    "completedLectures" = '{}', "completedTasks" = $3 WHERE _id = $1`,
+    [userId, quizzes.map(q => "quiz-level-" + q.level), Array.from({ length: 5 }, (_, i) => "Lecture-" + i)]);
+  const checks = await Promise.all(Array.from({ length: 4 }, () => request("/certificate/check")));
+  assert.ok(checks.every(r => r.status === 200 && r.data.issuedAt === checks[0].data.issuedAt));
+  assert.equal(await db.models().certificates.count({ where: { user_id: userId } }), 1);
+  const { data } = checks[0];
   assert.equal(data.eligible, true);
   assert.ok(data.issuedAt);
+  assert.equal(data.user.email, undefined);
   assert.equal((await request("/certificate/check")).data.issuedAt, data.issuedAt);
   assert.equal(data.user.password, undefined);
 });
 
 test("streak and daily rewards reset on UTC calendar boundaries", () => {
-  const user = new User({ name: "Reader", lastActiveDate: new Date("2026-01-01T23:59:00Z"), streak: 3 });
+  const user = { xp: 0, badges: [], name: "Reader", lastActiveDate: new Date("2026-01-01T23:59:00Z"), streak: 3 };
   const missions = [{ _id: "q", missionType: "quiz", xpReward: 50 }];
   const nextDay = new Date("2026-01-02T00:01:00Z");
   assert.equal(recordActivity(user, "quiz", 150, missions, nextDay), 250);
@@ -163,4 +185,73 @@ test("streak and daily rewards reset on UTC calendar boundaries", () => {
   assert.equal(recordActivity(user, "quiz", 0, missions, nextDay), 0);
   assert.equal(recordActivity(user, "quiz", 0, missions, new Date("2026-01-05T00:01:00Z")), 100);
   assert.equal(user.streak, 1);
+});
+
+test("XP crosses each level threshold exactly once and caps at level seven", () => {
+  const tiers = [0, 400, 900, 1800, 3000, 4500, 6500];
+  for (const [index, threshold] of tiers.entries()) {
+    const user = { xp: Math.max(0, threshold - 1), badges: [], streak: 0 };
+    recordActivity(user, "lecture", 0, []);
+    assert.equal(user.level, Math.max(1, index));
+    recordActivity(user, "lecture", 1, []);
+    assert.equal(user.level, index + 1);
+  }
+  const user = { xp: 6500, badges: [], streak: 0 };
+  recordActivity(user, "lecture", 10000, []);
+  assert.equal(user.level, 7);
+});
+
+test("catalog upserts preserve IDs, ordering, and API field shapes", async () => {
+  const role = { career: "AI/ML Engineer", title: "Zeta", company: "Other", applyLink: "https://example.test" };
+  for (const [model, route] of [[Job, "/jobs"], [Internship, "/internships"]]) {
+    const first = await model.upsert(role);
+    await model.upsert({ ...role, title: "Alpha" });
+    const updated = await model.upsert({ ...role, location: "Onsite" });
+    assert.equal(updated._id, first._id);
+    const listings = (await request(route)).data.filter(item => item.company === role.company);
+    assert.deepEqual(listings.map(item => item.title), ["Zeta", "Alpha"]);
+    assert.equal(listings[0].location, "Onsite");
+    assert.equal(listings[0].insertion_order, undefined);
+  }
+  const m = await Mission.upsert({ title: "Zeta", missionType: "quiz", xpReward: 10 });
+  await Mission.upsert({ title: "Alpha", missionType: "roadmap", xpReward: 10 });
+  assert.equal((await Mission.upsert({ title: "Zeta", missionType: "quiz", xpReward: 20 }))._id, m._id);
+  assert.deepEqual((await request("/missions")).data.map(item => item.title), ["Explore Jobs", "Zeta", "Alpha"]);
+});
+
+test("leaderboard ties follow registration order; certificate history follows issuance order", async () => {
+  const users = db.models().users;
+  for (const [name, id] of [["First","ffffffffffffffffffffffff"], ["Second","000000000000000000000000"]]) {
+    await users.create({ _id: id, name, email: name + "@example.test", password: "test-hash", xp: 9999 });
+  }
+  const ranking = (await request("/auth/leaderboard")).data;
+  assert.deepEqual(ranking.slice(0,2).map(u => u.name), ["First", "Second"]);
+  assert.deepEqual(Object.keys(ranking[0]).sort(), ["_id", "career", "level", "name", "xp"]);
+  await db.models().certificates.create({ user_id: userId, career: "Another track", issuedAt: new Date("2020-01-01") });
+  const user = (await request("/xp/dashboard")).data;
+  assert.deepEqual(user.certificates.map(c => c.career), ["AI/ML Engineer", "Another track"]);
+  assert.deepEqual(Object.keys(user.certificates[0]).sort(), ["_id", "career", "issuedAt"]);
+});
+
+test("reward validation failure rolls back and leaves the user profile unchanged", async () => {
+  const before = (await request("/xp/dashboard")).data;
+  assert.equal((await request("/xp/apply-internship", { internshipId: ["000000000000000000000000"] })).status, 400);
+  assert.equal((await request("/xp/complete", { topic: "Lecture-not-in-the-catalog" })).status, 400);
+  assert.deepEqual((await request("/xp/dashboard")).data, before);
+});
+
+test("concurrent registration retains one bcrypt account and rejected tokens cannot read progress", async () => {
+  const form = { name: "Parallel", email: "parallel@example.test", password: "test-password" };
+  const attempts = await Promise.all([request("/auth/register", form), request("/auth/register", form)]);
+  assert.deepEqual(attempts.map(r => r.status).sort(), [201, 400]);
+  const user = await db.models().users.findOne({ where: { email: form.email } });
+  assert.ok(await require("bcryptjs").compare(form.password, user.password));
+  const jwt = require("jsonwebtoken");
+  for (const token of [
+    jwt.sign({ id: user._id }, "incorrect-key"),
+    jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: -1 }),
+    jwt.sign({ id: user._id, aud: "ai-quiz" }, process.env.JWT_SECRET),
+  ]) {
+    assert.equal((await request("/xp/dashboard", undefined, token)).status, 401);
+  }
 });

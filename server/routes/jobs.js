@@ -1,3 +1,4 @@
+const logError = require("../config/log-error");
 const express = require("express");
 const router = express.Router();
 
@@ -12,13 +13,11 @@ router.get("/", auth, async (req, res) => {
     const user = await User.findById(req.user.id);
 
     if (!user) return res.status(404).json({ msg: "User not found" });
-    const jobs = await Job.find({
-      career: user.career,
-    });
+    const jobs = await Job.forCareer(user.career);
 
     res.json(jobs);
   } catch (err) {
-    console.error(err);
+    logError("jobs", err);
     res.status(500).json({
       msg: "Server Error",
     });

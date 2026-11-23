@@ -1,13 +1,16 @@
-const mongoose = require("mongoose");
+const db = require("../config/db");
 
-const dailyMissionSchema = new mongoose.Schema({
-  title: String,
-  description: String,
-  xpReward: Number,
-  missionType: String,
-});
+async function upsert(item, transaction) {
+  const [record] = await db.models().missions.bulkCreate([item], {
+    conflictAttributes: ["missionType"],
+    updateOnDuplicate: ["title", "description", "xpReward"],
+    validate: true, transaction,
+  });
+  return record.get({ plain: true });
+}
 
-module.exports = mongoose.model(
-  "DailyMission",
-  dailyMissionSchema
-);
+function list(transaction) {
+  return db.models().missions.findAll({ order: [["insertion_order", "ASC"]], raw: true, transaction });
+}
+
+module.exports = { upsert, list };

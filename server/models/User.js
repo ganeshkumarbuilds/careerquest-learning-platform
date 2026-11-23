@@ -1,106 +1,42 @@
-const mongoose = require("mongoose");
+const db = require("../config/db");
 
-const userSchema = new mongoose.Schema(
-  {
-    // Basic Info
-    name: {
-      type: String,
-      required: true,
-    },
+async function create({ name, email, password, career = "Full Stack Dev" }) {
+  const user = await db.models().users.create({ name, email, password, career });
+  return user.get({ plain: true });
+}
 
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-    },
+async function findByEmail(email) {
+  const user = await db.models().users.findOne({ where: { email }, raw: true });
+  return user ?? undefined;
+}
 
-    password: {
-      type: String,
-      required: true,
-    },
+async function findById(id, attributes) {
+  const user = await db.models().users.findByPk(id, {
+    attributes: attributes || { exclude: ["password"] },
+    include: [{ association: "certificates", attributes: ["_id", "career", "issuedAt"] }],
+    order: [["certificates", "insertion_order", "ASC"]],
+  });
+  return user?.get({ plain: true });
+}
 
-    // Career Selection
-    career: {
-      type: String,
-      default: "Full Stack Dev",
-    },
+async function leaderboard() {
+  return db.models().users.findAll({
+    attributes: ["_id", "name", "career", "xp", "level"],
+    order: [["xp", "DESC"], ["insertion_order", "ASC"]], raw: true,
+  });
+}
 
-    // Gamification
-    xp: {
-      type: Number,
-      default: 0,
-    },
+function issueCertificate(id, career) {
+  return db.transaction(async transaction => {
+    const [certificate, created] = await db.models().certificates.findOrCreate({
+      where: { user_id: id, career }, transaction,
+    });
+    if (created) {
+      // Issuance updated the profile timestamp when certificates were embedded.
+      await transaction.connection.query('UPDATE users SET "updatedAt" = clock_timestamp() WHERE _id = $1', [id]);
+    }
+    return certificate.get({ plain: true });
+  });
+}
 
-    level: {
-      type: Number,
-      default: 1,
-    },
-
-    streak: {
-      type: Number,
-      default: 0,
-    },
-
-    lastActiveDate: {
-      type: Date,
-      default: Date.now,
-    },
-
-    badges: {
-      type: [String],
-      default: [],
-    },
-
-    // Progress Tracking
-    completedTasks: {
-      type: [String],
-      default: [],
-    },
-
-    quizzesPassed: {
-      type: [String],
-      default: [],
-    },
-    certificates: [
-  {
-    career: String,
-    issuedAt: Date,
-  },
-],
-
-    completedLectures: {
-      type: [String],
-      default: [],
-    },
-
-    roadmapProgress: {
-      type: Number,
-      default: 0,
-    },
-
-    daily: { day: String, activities: [String], missions: [String], baseXP: Number, bonus: Boolean },
-    // Placement Prep
-    resumeScore: {
-      type: Number,
-      default: 0,
-    },
-
-    dsaSolved: {
-      type: Number,
-      default: 0,
-    },
-
-    aptitudeScore: {
-      type: Number,
-      default: 0,
-    },
-
-    interviewScore: {
-      type: Number,
-      default: 0,
-    },
-  },
-  { timestamps: true, optimisticConcurrency: true }
-);
-
-module.exports = mongoose.model("User", userSchema);
+module.exports = { create, findByEmail, findById, leaderboard, issueCertificate };

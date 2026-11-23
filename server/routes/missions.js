@@ -1,3 +1,4 @@
+const logError = require("../config/log-error");
 const express = require("express");
 const router = express.Router();
 
@@ -8,15 +9,15 @@ const auth = require("../middleware/auth");
 
 router.get("/", auth, async (req, res) => {
   try {
-    const missions = await DailyMission.find();
+    const missions = await DailyMission.list();
 
-    const user = await User.findById(req.user.id).select("daily");
+    const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ msg: "User not found" });
     const today = new Date().toISOString().slice(0, 10);
     const done = user.daily?.day === today ? user.daily.missions : [];
-    res.json(missions.map(m => ({ ...m.toObject(), completed: done.includes(String(m._id)) })));
+    res.json(missions.map(m => ({ ...m, completed: done.includes(String(m._id)) })));
   } catch (err) {
-    console.error(err);
+    logError("missions", err);
 
     res.status(500).json({
       msg: "Server Error",

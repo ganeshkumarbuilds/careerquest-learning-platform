@@ -1,30 +1,16 @@
-const mongoose = require("mongoose");
+const db = require("../config/db");
 
-const jobSchema = new mongoose.Schema({
-  career: {
-    type: String,
-    required: true,
-  },
-  title: {
-    type: String,
-    required: true,
-  },
-  company: {
-    type: String,
-    required: true,
-  },
-  location: {
-    type: String,
-    default: "Remote",
-  },
-  applyLink: {
-    type: String,
-    required: true,
-  },
-  salary: {
-    type: String,
-    default: "Not Disclosed",
-  },
-});
+async function upsert(item, transaction) {
+  const [record] = await db.models().jobs.bulkCreate([item], {
+    conflictAttributes: ["career", "company", "title"],
+    updateOnDuplicate: ["location", "applyLink", "salary"],
+    validate: true, transaction,
+  });
+  return record.get({ plain: true });
+}
 
-module.exports = mongoose.model("Job", jobSchema);
+function forCareer(career) {
+  return db.models().jobs.findAll({ where: { career }, order: [["insertion_order", "ASC"]], raw: true });
+}
+
+module.exports = { upsert, forCareer };
