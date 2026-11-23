@@ -13,8 +13,7 @@ export default function Internships() {
       try {
         const { data } = await API.get("/internships");
         setInternships(data);
-      } catch (err) {
-        console.error(err);
+      } catch {
         setInternships(null);
       }
       setLoading(false);
@@ -36,7 +35,7 @@ export default function Internships() {
     <div className="min-h-screen bg-gradient-to-br from-blue-500 to-indigo-600 p-8">
       <div className="max-w-6xl mx-auto">
 
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex flex-wrap items-center gap-4 mb-8">
           <button
             onClick={() => navigate("/dashboard")}
             className="bg-white px-4 py-2 rounded-xl cursor-pointer font-bold"
@@ -44,12 +43,13 @@ export default function Internships() {
             ← Back
           </button>
 
-          <h1 className="text-4xl font-bold text-white">
+          <h1 className="min-w-0 break-words text-3xl sm:text-4xl font-bold text-white">
             💼 Internship Recommendations
           </h1>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
+          {internships.length === 0 && <p>No internships available for your career.</p>}
 
           {internships.map((internship) => (
             <div

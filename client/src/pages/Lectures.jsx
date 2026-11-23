@@ -21,9 +21,8 @@ useEffect(() => {
 
       setWatched(user.completedTasks || []);
       setRoadmap(res.data.roadmap);
-    } catch (err) {
+    } catch {
       setFailed(true);
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -130,8 +129,7 @@ useEffect(() => {
                       alert(
                         `🎉 ${topic.title} completed! +${data.earned} XP`
                       );
-                    } catch (err) {
-                      console.error(err);
+                    } catch {
                       alert(
                         "Failed to update XP"
                       );

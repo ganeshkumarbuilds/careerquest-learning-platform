@@ -2,15 +2,14 @@ import { useEffect, useState } from "react";
 import API from "../configs/axios";
 
 export default function Leaderboard() {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState();
 
   useEffect(() => {
     const fetchLeaderboard = async () => {
       try {
         const res = await API.get("/auth/leaderboard");
         setUsers(res.data);
-      } catch (err) {
-        console.error("Failed to load leaderboard", err);
+      } catch {
         setUsers(null);
       }
     };
@@ -18,6 +17,7 @@ export default function Leaderboard() {
     fetchLeaderboard();
   }, []);
 
+  if (users === undefined) return <p>Loading leaderboard...</p>;
   if (!users) return <p role="alert">Unable to load users. Refresh to retry.</p>;
   return (
     <div className="min-h-screen bg-gradient-to-br from-yellow-300 to-orange-400 p-8">

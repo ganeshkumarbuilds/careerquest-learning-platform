@@ -7,11 +7,16 @@ export default function Jobs() {
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activityFailed, setActivityFailed] = useState(false);
 
   useEffect(() => {
     API.get("/jobs").then(async ({ data }) => {
       setJobs(data);
-      await API.post("/missions/activity", { type: "job" });
+      try {
+        await API.post("/missions/activity", { type: "job" });
+      } catch {
+        setActivityFailed(true);
+      }
     }).catch(() => setJobs(null)).finally(() => setLoading(false));
   }, []);
 
@@ -45,6 +50,7 @@ export default function Jobs() {
       </div>
 
       <div className="max-w-6xl mx-auto p-6">
+        {activityFailed && <p role="alert">Job recommendations loaded. Your daily activity could not be saved.</p>}
 
         {jobs.length === 0 ? (
           <div className="bg-white rounded-3xl p-8 text-center">

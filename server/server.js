@@ -31,6 +31,7 @@ app.get("/", (req, res) => {
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
+  if (error.type === "entity.parse.failed") return res.status(400).json({ msg: "Invalid JSON body" });
   const status = error.status || 500;
   if (status >= 500) logError("server", error);
   res.status(status).json({ msg: status < 500 ? error.message : "Server error" });

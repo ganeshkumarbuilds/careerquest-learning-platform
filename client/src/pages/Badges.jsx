@@ -12,8 +12,7 @@ export default function Badges() {
       try {
         const { data } = await API.get("/xp/dashboard");
         setUser(data);
-      } catch (err) {
-        console.error(err);
+      } catch {
         setFailed(true);
       }
     };

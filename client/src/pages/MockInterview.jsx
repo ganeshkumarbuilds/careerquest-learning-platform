@@ -27,8 +27,7 @@ export default function MockInterview() {
       setScore(null);
       setAnswer("");
       setXpEarned(0);
-    } catch (err) {
-      console.error(err);
+    } catch {
       alert("Failed to generate question");
     }
 
@@ -57,8 +56,7 @@ export default function MockInterview() {
       setFeedback(data.feedback);
 
       setXpEarned(data.earned);
-    } catch (err) {
-      console.error(err);
+    } catch {
       alert("Evaluation failed");
     }
 

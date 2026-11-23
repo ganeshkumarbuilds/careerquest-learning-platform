@@ -90,6 +90,37 @@ test("simultaneous roadmap tasks retain both awards and reject locked tasks", as
   assert.equal((await request("/xp/complete-task", { taskKey: "level-6-task-0" })).status, 400);
 });
 
+test("concurrent submissions of the same roadmap task award exactly once", async () => {
+  const path = "/xp/complete-task";
+  const taskKey = "level-0-task-3";
+  const before = (await request("/xp/dashboard")).data;
+  const results = await Promise.all(Array.from({ length: 4 }, () => request(path, { taskKey })));
+  const successes = results.filter(r => r.status === 200);
+  assert.equal(successes.length, 1);
+  assert.equal(successes[0].data.earned, 80);
+  for (const rejection of results.filter(r => r.status !== 200)) {
+    assert.deepEqual(rejection, { status: 400, data: { msg: "Task already completed" } });
+  }
+  const after = (await request("/xp/dashboard")).data;
+  assert.deepEqual(after.completedTasks, successes[0].data.completedTasks);
+  assert.equal(after.completedTasks.filter(key => key === taskKey).length, 1);
+  assert.equal(after.xp, before.xp + 80);
+  assert.deepEqual(await request(path, { taskKey: "unknown" }), { status: 400, data: { msg: "Invalid task" } });
+  assert.deepEqual((await request("/xp/dashboard")).data, after);
+});
+
+test("invalid registration career types and malformed JSON receive safe validation errors", async () => {
+  for (const career of [["AI/ML Engineer"], { toString: null }]) {
+    const result = await request("/auth/register", { name: "Invalid", email: "invalid@example.test", password: "test", career });
+    assert.equal(result.status, 400);
+  }
+  const response = await fetch(url + "/api/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"password": invalid}',
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { msg: "Invalid JSON body" });
+});
+
 test("server grades quizzes, pays once, and ignores supplied scores", async () => {
   const quiz = quizzes[0];
   const path = "/quiz/submit";
@@ -111,6 +142,9 @@ test("AI feedback, generated quizzes and interview scores survive a dashboard re
   aiReply = JSON.stringify(questions);
   const quiz = (await request("/ai/generate-quiz", { topic: "Test" })).data;
   assert.equal(quiz.questions.length, 5);
+  assert.equal(require("jsonwebtoken").decode(quiz.ticket).answers, undefined);
+  assert.equal((await request("/ai/submit-quiz", { ticket: quiz.ticket, answers: Array(5).fill(2) })).status, 400);
+  assert.equal((await request("/ai/submit-quiz", { ticket: quiz.ticket, answers: Array(5).fill(0) })).data.score, 0);
   assert.equal((await request("/ai/submit-quiz", { ticket: quiz.ticket, answers: Array(5).fill(1) })).data.score, 5);
   aiReply = "Explain the bias-variance tradeoff.";
   const { question } = (await request("/ai/interview-question", { domain: "ML" })).data;

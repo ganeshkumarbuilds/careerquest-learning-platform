@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../configs/axios';
 
@@ -7,7 +7,8 @@ export default function Roadmap() {
   const [levels, setLevels] = useState([]);
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(null);
-  const [completedTasks, setCompletedTasks] = useState([]);
+  const submitting = useRef(false);
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const navigate = useNavigate();
 
@@ -18,7 +19,6 @@ export default function Roadmap() {
         const response = await API.get(`/roadmaps/${encodeURIComponent(data.career)}`);
         setLevels(response.data.levels);
         setUser(data);
-        setCompletedTasks(data.completedTasks || []);
       } catch {
         setFailed(true);
       }
@@ -33,18 +33,31 @@ export default function Roadmap() {
 
   const toggleTask = async (levelIdx, taskIdx) => {
     const key = `level-${levelIdx}-task-${taskIdx}`;
-    if (completedTasks.includes(key)) return showToast('Already completed!', 'bg-gray-500');
+    if (submitting.current || user.completedTasks.includes(key)) return;
+    submitting.current = true;
+    setSaving(true);
     try {
       const { data } = await API.post('/xp/complete-task', { taskKey: key });
-      setCompletedTasks(prev => [...prev, key]);
-      setUser(prev => ({ ...prev, xp: data.xp, level: data.level }));
+      setUser(prev => ({ ...prev, ...data }));
       showToast(`+${data.earned} XP earned!`, 'bg-green-500');
-    } catch {
-      showToast('Error!', 'bg-red-500');
+    } catch (error) {
+      if (error.response?.status === 401) return;
+      // Another tab, or a request whose response was lost, may have earned the award.
+      try {
+        const { data } = await API.get('/xp/dashboard');
+        setUser(data);
+        showToast(data.completedTasks.includes(key) ? 'Task already completed.' :
+          error.response?.data?.msg || 'Unable to save this task. Try again.', 'bg-gray-500');
+      } catch {
+        setFailed(true);
+      }
+    } finally {
+      submitting.current = false;
+      setSaving(false);
     }
   };
 
-  const isDone = (li, ti) => completedTasks.includes(`level-${li}-task-${ti}`);
+  const isDone = (li, ti) => user.completedTasks.includes(`level-${li}-task-${ti}`);
 
   const career = user?.career || 'Full Stack Dev';
   if (failed) return <p role='alert'>Unable to load your roadmap. Refresh to retry.</p>;
@@ -133,16 +146,16 @@ export default function Roadmap() {
                         {lvl.tasks.map((task, ti) => {
                           const done = isDone(idx, ti);
                           return (
-                            <div key={ti} onClick={() => toggleTask(idx, ti)}
-                              className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition
+                            <button type="button" key={ti} disabled={done || saving} onClick={() => toggleTask(idx, ti)}
+                              className={`flex items-center text-left gap-3 p-3 rounded-xl cursor-pointer disabled:cursor-default transition
                                 ${done ? 'bg-green-50 border border-green-200' : 'bg-white border border-gray-200 hover:border-pink-200'}`}>
-                              <div className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-xs font-black
+                              <span className={`w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center text-xs font-black
                                 ${done ? 'bg-green-500 text-white' : 'border-2 border-gray-200'}`}>
                                 {done ? '✓' : ''}
-                              </div>
+                              </span>
                               <span className={`text-sm ${done ? 'line-through text-gray-400' : 'text-gray-700'}`}>{task}</span>
                               {done && <span className="ml-auto text-xs font-bold text-green-500">+80 XP</span>}
-                            </div>
+                            </button>
                           );
                         })}
                       </div>

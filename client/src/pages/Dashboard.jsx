@@ -106,7 +106,7 @@ const goals = [
 
       {/* Navbar */}
       <nav className="bg-w/80 backdrop-blur border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap gap-3 items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-4xl">🏆</span>
             <span className="text-4xl font-medium text-gray-800">CareerQuest</span>
@@ -146,7 +146,7 @@ const goals = [
         {/* XP Progress Card */}
 <div className="bg-white rounded-3xl shadow-xl p-8 mb-6">
 
-  <div className="flex justify-between items-center mb-6">
+  <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
 
     <div>
       <p className="uppercase tracking-widest text-xs font-bold text-gray-500">

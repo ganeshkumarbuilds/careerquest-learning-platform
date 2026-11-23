@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import API from '../configs/axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,8 +32,14 @@ export default function Resume() {
   const [dragOver, setDragOver] = useState(false);
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  const career = user.career || 'Full Stack Dev';
+  const [career, setCareer] = useState(null);
+  const [profileFailed, setProfileFailed] = useState(false);
+  useEffect(() => {
+    API.get('/xp/dashboard').then(({ data }) => setCareer(data.career))
+      .catch(() => setProfileFailed(true));
+  }, []);
+  if (profileFailed) return <p role="alert">Unable to load your career profile. Refresh to retry.</p>;
+  if (!career) return <p>Loading career profile...</p>;
   const keywords = ATS_KEYWORDS[career] || ATS_KEYWORDS['Full Stack Dev'];
 
   const handleFile = (f) => {

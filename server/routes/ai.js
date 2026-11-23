@@ -7,9 +7,13 @@ const User = require("../models/User");
 const Groq = require("groq-sdk");
 
 const jwt = require("jsonwebtoken");
-const { createHash } = require("node:crypto");
+const { createHash, createHmac, randomUUID } = require("node:crypto");
 const { updateProgress } = require("../progress");
 const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
+function quizAnswerTag(nonce, question, choice) {
+  return createHmac("sha256", process.env.JWT_SECRET)
+    .update(JSON.stringify(["ai-quiz-answer", nonce, question, choice])).digest("hex");
+}
 router.use(auth);
 router.use((req, res, next) => {
   if (!groq) return res.status(503).json({ msg: "AI service is unavailable" });
@@ -96,7 +100,10 @@ Example:
       q.options.every(o => typeof o === "string") && q.options.includes(q.answer))) {
       throw new Error("Invalid generated quiz");
     }
-    const ticket = jwt.sign({ sub: req.user.id, answers: questions.map(q => q.options.indexOf(q.answer)) },
+    // A signed JWT is readable by the learner. Keep the grading key opaque.
+    const nonce = randomUUID();
+    const ticket = jwt.sign({ sub: req.user.id, nonce, sizes: questions.map(q => q.options.length),
+      tags: questions.map((q, i) => quizAnswerTag(nonce, i, q.options.indexOf(q.answer))) },
       process.env.JWT_SECRET, { audience: "ai-quiz", expiresIn: "2h" });
     res.json({
       ticket, questions: questions.map(({ question, options }) => ({ question, options })),
@@ -254,10 +261,14 @@ router.post("/submit-quiz", async (req, res) => {
   } catch {
     return res.status(400).json({ msg: "Generate a new quiz and retry" });
   }
-  if (!Array.isArray(answers) || answers.length !== quiz.answers.length || !answers.every(Number.isInteger)) {
+  // Tickets issued before the format change are valid until their original expiry.
+  const key = quiz.tags || quiz.answers;
+  if (!Array.isArray(answers) || !Array.isArray(key) || answers.length !== key.length ||
+      !answers.every((answer, i) => Number.isInteger(answer) && answer >= 0 && (!quiz.sizes || answer < quiz.sizes[i]))) {
     return res.status(400).json({ msg: "Complete all questions" });
   }
-  const score = quiz.answers.filter((answer, i) => answer === answers[i]).length;
+  const score = key.filter((expected, i) =>
+    expected === (quiz.tags ? quizAnswerTag(quiz.nonce, i, answers[i]) : answers[i])).length;
   if (score >= 3) await updateProgress(req.user.id, () => ({ type: "quiz", xp: 0 }));
   res.json({ score });
 });

@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Fragment, useSyncExternalStore } from "react";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -19,10 +20,14 @@ import DailyMissions from "./pages/DailyMissions";
 import Certificate from "./pages/Certificate";
 
 
-const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem("token");
+function subscribeToSession(notify) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
 
-  return token ? children : <Navigate to="/login" replace />;
+const ProtectedRoute = ({ children }) => {
+  const token = useSyncExternalStore(subscribeToSession, () => localStorage.getItem("token"));
+  return token ? <Fragment key={token}>{children}</Fragment> : <Navigate to="/login" replace />;
 };
 
 export default function App() {

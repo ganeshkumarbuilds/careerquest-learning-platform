@@ -13,8 +13,7 @@ export default function DailyMissions() {
       try {
         const { data } = await API.get("/missions");
         setMissions(data);
-      } catch (err) {
-        console.error(err);
+      } catch {
         setMissions(null);
       }
 

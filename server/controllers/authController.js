@@ -6,7 +6,8 @@ const jwt = require("jsonwebtoken");
 exports.register = async (req, res) => {
   try {
     const { name, email, password, career } = req.body || {};
-    if (![name, email, password].every(value => typeof value === "string" && value.trim()) || (career !== undefined && !Object.hasOwn(require("../data/roadmap"), career))) {
+    if (![name, email, password].every(value => typeof value === "string" && value.trim()) ||
+        (career !== undefined && (typeof career !== "string" || !Object.hasOwn(require("../data/roadmap"), career)))) {
       return res.status(400).json({ msg: "Please complete all required fields" });
     }
 

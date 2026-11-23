@@ -35,8 +35,7 @@ export default function AIQuiz() {
       setSubmitted(false);
       setAnswers({});
       setScore(0);
-    } catch (err) {
-      console.error(err);
+    } catch {
       alert("Failed to generate quiz");
     }
 
@@ -85,7 +84,7 @@ export default function AIQuiz() {
             Generate Quiz Using AI
           </h2>
 
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
 
             <input
               value={topic}
@@ -93,7 +92,7 @@ export default function AIQuiz() {
                 setTopic(e.target.value)
               }
               placeholder="React Hooks"
-              className="flex-1 border rounded-xl px-4 py-3"
+              className="min-w-0 flex-1 border rounded-xl px-4 py-3"
             />
 
             <button
