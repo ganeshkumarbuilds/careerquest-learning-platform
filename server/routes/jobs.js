@@ -11,6 +11,7 @@ router.get("/", auth, async (req, res) => {
 
     const user = await User.findById(req.user.id);
 
+    if (!user) return res.status(404).json({ msg: "User not found" });
     const jobs = await Job.find({
       career: user.career,
     });
@@ -20,20 +21,6 @@ router.get("/", auth, async (req, res) => {
     console.error(err);
     res.status(500).json({
       msg: "Server Error",
-    });
-  }
-});
-
-// Add Job (for testing)
-router.post("/", async (req, res) => {
-  try {
-    const job = await Job.create(req.body);
-
-    res.json(job);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      msg: "Failed to create job",
     });
   }
 });

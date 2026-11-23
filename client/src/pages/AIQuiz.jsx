@@ -10,6 +10,8 @@ export default function AIQuiz() {
 
   const [questions, setQuestions] = useState([]);
 
+  const [ticket, setTicket] = useState("");
+  const [quizTopic, setQuizTopic] = useState("");
   const [answers, setAnswers] = useState({});
 
   const [submitted, setSubmitted] = useState(false);
@@ -27,6 +29,8 @@ export default function AIQuiz() {
         { topic }
       );
 
+      setTicket(data.ticket);
+      setQuizTopic(topic);
       setQuestions(data.questions || []);
       setSubmitted(false);
       setAnswers({});
@@ -39,17 +43,19 @@ export default function AIQuiz() {
     setLoading(false);
   };
 
-  const submitQuiz = () => {
-    let total = 0;
-
-    questions.forEach((q, index) => {
-      if (answers[index] === q.answer) {
-        total++;
-      }
-    });
-
-    setScore(total);
-    setSubmitted(true);
+  const submitQuiz = async () => {
+    setLoading(true);
+    try {
+      const { data } = await API.post("/ai/submit-quiz", {
+        ticket, answers: questions.map((_, i) => answers[i]),
+      });
+      setScore(data.score);
+      setSubmitted(true);
+    } catch (error) {
+      alert(error.response?.data?.msg || "Unable to submit quiz");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -108,7 +114,7 @@ export default function AIQuiz() {
           <div className="bg-white rounded-3xl p-6 shadow-lg">
 
             <h2 className="text-xl font-bold mb-6">
-              Quiz on {topic}
+              Quiz on {quizTopic}
             </h2>
 
             {questions.map((q, index) => (
@@ -130,15 +136,14 @@ export default function AIQuiz() {
                       <button
                         key={optionIndex}
                         onClick={() =>
-                          !submitted &&
+                          !loading && !submitted &&
                           setAnswers({
                             ...answers,
-                            [index]:
-                              option,
+                            [index]: optionIndex,
                           })
                         }
                         className={`block w-full text-left px-4 py-3 cursor-pointer rounded-xl border ${
-                          answers[index] === option
+                          answers[index] === optionIndex
                             ? "bg-purple-100 border-purple-500"
                             : "bg-gray-50"
                         }`}
@@ -157,6 +162,7 @@ export default function AIQuiz() {
             {!submitted ? (
               <button
                 onClick={submitQuiz}
+                disabled={loading || Object.keys(answers).length !== questions.length}
                 className="w-full bg-green-600 text-white cursor-pointer py-4 rounded-xl font-bold"
               >
                 Submit Quiz

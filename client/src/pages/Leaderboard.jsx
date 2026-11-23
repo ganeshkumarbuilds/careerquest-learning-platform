@@ -11,12 +11,14 @@ export default function Leaderboard() {
         setUsers(res.data);
       } catch (err) {
         console.error("Failed to load leaderboard", err);
+        setUsers(null);
       }
     };
 
     fetchLeaderboard();
   }, []);
 
+  if (!users) return <p role="alert">Unable to load users. Refresh to retry.</p>;
   return (
     <div className="min-h-screen bg-gradient-to-br from-yellow-300 to-orange-400 p-8">
       <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-lg p-8">

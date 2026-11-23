@@ -4,7 +4,10 @@ const jwt = require("jsonwebtoken");
 
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, career } = req.body;
+    const { name, email, password, career } = req.body || {};
+    if (![name, email, password].every(value => typeof value === "string" && value.trim()) || (career !== undefined && !Object.hasOwn(require("../data/roadmap"), career))) {
+      return res.status(400).json({ msg: "Please complete all required fields" });
+    }
 
     const existingUser = await User.findOne({ email });
 
@@ -41,6 +44,7 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error.code === 11000) return res.status(400).json({ msg: "User already exists" });
     console.error(error);
 
     res.status(500).json({
@@ -51,7 +55,10 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+    if (![email, password].every(value => typeof value === "string" && value.trim())) {
+      return res.status(400).json({ msg: "Please complete all required fields" });
+    }
 
     const user = await User.findOne({ email });
 

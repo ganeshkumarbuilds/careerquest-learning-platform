@@ -9,20 +9,13 @@ export default function Jobs() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchJobs();
+    API.get("/jobs").then(async ({ data }) => {
+      setJobs(data);
+      await API.post("/missions/activity", { type: "job" });
+    }).catch(() => setJobs(null)).finally(() => setLoading(false));
   }, []);
 
-  const fetchJobs = async () => {
-    try {
-      const { data } = await API.get("/jobs");
-      setJobs(data);
-    } catch (err) {
-      console.error(err);
-    }
-
-    setLoading(false);
-  };
-
+  if (!jobs) return <p role="alert">Unable to load job recommendations. Refresh to retry.</p>;
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-2xl">

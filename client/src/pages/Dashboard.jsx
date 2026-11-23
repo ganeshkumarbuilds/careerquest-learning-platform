@@ -12,9 +12,8 @@ export default function Dashboard() {
       try {
         const { data } = await API.get('/xp/dashboard');
         setUser(data);
-      } catch (err) {
-        localStorage.removeItem('token');
-        navigate('/login');
+      } catch {
+        setUser(null);
       }
       setLoading(false);
     };
@@ -28,10 +27,10 @@ export default function Dashboard() {
   };
 
   const thresholds = [0, 400, 900, 1800, 3000, 4500, 6500];
-  const nextXP = thresholds[user?.level] || 7000;
+  const nextXP = thresholds[user?.level || 1] ?? thresholds.at(-1);
   const currentXP = user?.xp || 0;
   const prevXP = thresholds[(user?.level || 1) - 1] || 0;
-  const progress = Math.round(((currentXP - prevXP) / (nextXP - prevXP)) * 100);
+  const progress = nextXP === prevXP ? 100 : Math.round(((currentXP - prevXP) / (nextXP - prevXP)) * 100);
 
   const stats = [
   {
@@ -81,6 +80,7 @@ export default function Dashboard() {
       </div>
     </div>
   );
+  if (!user) return <p role="alert">Unable to load your dashboard. Refresh to retry.</p>;
   const levelTitles = {
   1: "Explorer",
   2: "Learner",
@@ -91,40 +91,15 @@ export default function Dashboard() {
   7: "Legend",
 };
 
-const xpNeeded = nextXP - currentXP;
+const xpNeeded = Math.max(0, nextXP - currentXP);
 
+const today = new Date().toISOString().slice(0, 10);
+const activities = user.daily?.day === today ? user.daily.activities : [];
 const goals = [
-  {
-    text: "Complete Daily Mission",
-    done: (user?.completedTasks?.length || 0) > 0,
-  },
-  {
-    text: "Watch a Lecture",
-    done:
-      user?.completedTasks?.some(
-        (task) => task.startsWith("Lecture-")
-      ) || false,
-  },
-  {
-    text: "Pass an AI Quiz",
-    done: (user?.quizzesPassed?.length || 0) > 0,
-  },
+  { text: "Complete a Roadmap Task", done: activities.includes("roadmap") },
+  { text: "Watch a Lecture", done: activities.includes("lecture") },
+  { text: "Pass a Quiz", done: activities.includes("quiz") },
 ];
-
-const completedGoals = goals.filter(
-  (goal) => goal.done
-).length;
-
-const goalProgress = Math.round(
-  (completedGoals / goals.length) * 100
-);
-console.log("completedTasks", user?.completedTasks);
-console.log("completedLectures", user?.completedLectures);
-console.log("quizzesPassed", user?.quizzesPassed);
-
-console.log("completedGoals", completedGoals);
-
-
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-400 to-teal-400">
@@ -164,8 +139,7 @@ console.log("completedGoals", completedGoals);
             Hey {user?.name?.split(' ')[0]} 👋
           </h1>
           <p className="text-gray-900 mt-1">
-  You're only {xpNeeded} XP away from reaching
-  Level {(user?.level || 1) + 1}.
+  {user.level >= 7 ? 'You reached the highest level.' : `You are ${xpNeeded} XP away from Level ${user.level + 1}.`}
 </p>
         </div>
 
@@ -184,7 +158,7 @@ console.log("completedGoals", completedGoals);
       </h2>
 
       <p className="text-gray-500 mt-2">
-        Level {user?.level} • {xpNeeded} XP to next level
+        Level {user?.level} • {user.level >= 7 ? 'Maximum level' : `${xpNeeded} XP to next level`}
       </p>
     </div>
 
@@ -260,7 +234,7 @@ console.log("completedGoals", completedGoals);
         </h2>
 
         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">
-          +50 XP Reward
+          {goals.filter(goal => goal.done).length}/{goals.length} complete
         </span>
       </div>
 
@@ -271,7 +245,7 @@ console.log("completedGoals", completedGoals);
     className="flex items-center gap-3"
   >
     <input
-      type="checkbox"
+      type="checkbox" checked={goal.done} disabled
       className="w-5 h-5"
     />
 
@@ -297,25 +271,25 @@ console.log("completedGoals", completedGoals);
 
   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
 
-    <div className="bg-yellow-50 rounded-2xl p-4 text-center">
+    {user.xp > 0 && (<div className="bg-yellow-50 rounded-2xl p-4 text-center">
       <div className="text-3xl">🥇</div>
       <p className="font-bold mt-2">First Login</p>
-    </div>
+    </div>)}
 
-    <div className="bg-green-50 rounded-2xl p-4 text-center">
+    {user.daily?.missions?.length > 0 && (<div className="bg-green-50 rounded-2xl p-4 text-center">
       <div className="text-3xl">🎯</div>
       <p className="font-bold mt-2">Mission Complete</p>
-    </div>
+    </div>)}
 
     <div className="bg-blue-50 rounded-2xl p-4 text-center">
       <div className="text-3xl">⚡</div>
       <p className="font-bold mt-2">Earned XP</p>
     </div>
 
-    <div className="bg-purple-50 rounded-2xl p-4 text-center">
+    {user.badges?.length > 0 && (<div className="bg-purple-50 rounded-2xl p-4 text-center">
       <div className="text-3xl">🏅</div>
       <p className="font-bold mt-2">First Badge</p>
-    </div>
+    </div>)}
 
   </div>
 
@@ -395,6 +369,12 @@ console.log("completedGoals", completedGoals);
     "bg-green-50 text-green-600 hover:bg-green-100"
 },
   
+  {
+    icon: '🧠',
+    label: 'Level Quizzes',
+    path: '/quiz',
+    color: 'bg-purple-50 text-purple-600'
+  },
   {
     icon: '🧠',
     label: 'AI Quiz',

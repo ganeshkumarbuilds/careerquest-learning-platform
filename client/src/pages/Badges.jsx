@@ -4,6 +4,7 @@ import API from "../configs/axios";
 
 export default function Badges() {
   const [user, setUser] = useState(null);
+  const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -13,12 +14,14 @@ export default function Badges() {
         setUser(data);
       } catch (err) {
         console.error(err);
+        setFailed(true);
       }
     };
 
     fetchUser();
   }, []);
 
+  if (failed) return <p role="alert">Unable to load badges. Refresh to retry.</p>;
   if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
@@ -51,7 +54,7 @@ export default function Badges() {
     {
       icon: "🔥",
       name: "Dedicated",
-      unlocked: user.streak >= 7,
+      unlocked: user.badges.includes("🔥 Dedicated") || user.streak >= 7,
       description: "Maintain a 7-day streak",
     },
     {

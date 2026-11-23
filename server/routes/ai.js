@@ -5,18 +5,28 @@ const User = require("../models/User");
 
 const Groq = require("groq-sdk");
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
+const jwt = require("jsonwebtoken");
+const { createHash } = require("node:crypto");
+const { updateProgress } = require("../progress");
+const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
+router.use(auth);
+router.use((req, res, next) => {
+  if (!groq) return res.status(503).json({ msg: "AI service is unavailable" });
+  next();
 });
 
 // =========================
 // Career Advisor
 // =========================
-router.post("/career-advice", auth, async (req, res) => {
+router.post("/career-advice", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message } = req.body || {};
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ msg: "Please complete all fields" });
+    }
 
     const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ msg: "User not found" });
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -32,6 +42,7 @@ router.post("/career-advice", auth, async (req, res) => {
       model: "llama-3.3-70b-versatile",
     });
 
+    await updateProgress(req.user.id, () => ({ type: "advisor", xp: 0 }));
     res.json({
       reply: completion.choices[0].message.content,
     });
@@ -43,9 +54,12 @@ router.post("/career-advice", auth, async (req, res) => {
   }
 });
 
-router.post("/generate-quiz", auth, async (req, res) => {
+router.post("/generate-quiz", async (req, res) => {
   try {
-    const { topic } = req.body;
+    const { topic } = req.body || {};
+    if (typeof topic !== "string" || !topic.trim()) {
+      return res.status(400).json({ msg: "Please complete all fields" });
+    }
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -74,10 +88,17 @@ Example:
     const content =
       completion.choices[0].message.content;
 
-    const questions = JSON.parse(content);
+    const questions = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ""));
 
+    if (!Array.isArray(questions) || questions.length !== 5 || !questions.every(q =>
+      typeof q?.question === "string" && Array.isArray(q.options) && q.options.length >= 2 &&
+      q.options.every(o => typeof o === "string") && q.options.includes(q.answer))) {
+      throw new Error("Invalid generated quiz");
+    }
+    const ticket = jwt.sign({ sub: req.user.id, answers: questions.map(q => q.options.indexOf(q.answer)) },
+      process.env.JWT_SECRET, { audience: "ai-quiz", expiresIn: "2h" });
     res.json({
-      questions,
+      ticket, questions: questions.map(({ question, options }) => ({ question, options })),
     });
   } catch (err) {
     console.error(err);
@@ -88,9 +109,12 @@ Example:
   }
 });
 
-router.post("/resume-review", auth, async (req, res) => {
+router.post("/resume-review", async (req, res) => {
   try {
-    const { resumeText } = req.body;
+    const { resumeText } = req.body || {};
+    if (typeof resumeText !== "string" || !resumeText.trim()) {
+      return res.status(400).json({ msg: "Please complete all fields" });
+    }
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -123,9 +147,12 @@ ${resumeText}`,
   }
 });
 
-router.post("/interview-question", auth, async (req, res) => {
+router.post("/interview-question", async (req, res) => {
   try {
-    const { domain } = req.body;
+    const { domain } = req.body || {};
+    if (typeof domain !== "string" || !domain.trim()) {
+      return res.status(400).json({ msg: "Please complete all fields" });
+    }
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -148,9 +175,12 @@ router.post("/interview-question", auth, async (req, res) => {
   }
 });
 
-router.post("/evaluate-answer", auth, async (req, res) => {
+router.post("/evaluate-answer", async (req, res) => {
   try {
-    const { domain, question, answer } = req.body;
+    const { domain, question, answer } = req.body || {};
+    if (![domain, question, answer].every(value => typeof value === "string" && value.trim())) {
+      return res.status(400).json({ msg: "Please complete all fields" });
+    }
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -191,15 +221,20 @@ Suggestions:
     const feedback =
       completion.choices[0].message.content;
 
-    const scoreMatch =
-      feedback.match(/(\d+)\/10/);
-
-    const score = scoreMatch
-      ? parseInt(scoreMatch[1])
-      : 7;
+    const match = feedback.match(/score[^\d\n]*(10|[0-9])(?:\.\d+)?\s*\/\s*10/i);
+    if (!match) throw new Error("Missing interview score");
+    const score = Number(match[1]);
+    const key = "interview-" + createHash("sha256").update(question.trim()).digest("hex");
+    const result = await updateProgress(req.user.id, user => {
+      user.interviewScore = Math.max(user.interviewScore, score);
+      if (user.completedTasks.includes(key)) return;
+      user.completedTasks.push(key);
+      const xp = score >= 9 ? 100 : score >= 7 ? 75 : score >= 5 ? 50 : 20;
+      return { type: "interview", xp };
+    });
 
     res.json({
-      score,
+      score, earned: result.earned,
       feedback,
     });
   } catch (err) {
@@ -208,6 +243,22 @@ Suggestions:
       msg: "Evaluation failed",
     });
   }
+});
+
+router.post("/submit-quiz", async (req, res) => {
+  const { ticket, answers } = req.body || {};
+  let quiz;
+  try {
+    quiz = jwt.verify(ticket, process.env.JWT_SECRET, { audience: "ai-quiz", subject: req.user.id });
+  } catch {
+    return res.status(400).json({ msg: "Generate a new quiz and retry" });
+  }
+  if (!Array.isArray(answers) || answers.length !== quiz.answers.length || !answers.every(Number.isInteger)) {
+    return res.status(400).json({ msg: "Complete all questions" });
+  }
+  const score = quiz.answers.filter((answer, i) => answer === answers[i]).length;
+  if (score >= 3) await updateProgress(req.user.id, () => ({ type: "quiz", xp: 0 }));
+  res.json({ score });
 });
 
 module.exports = router;

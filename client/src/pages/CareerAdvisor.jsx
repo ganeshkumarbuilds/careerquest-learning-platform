@@ -10,7 +10,7 @@ export default function CareerAdvisor() {
   const navigate = useNavigate();
 
   const sendMessage = async () => {
-    if (!message.trim()) return;
+    if (loading || !message.trim()) return;
 
     const userMessage = message;
 
@@ -40,7 +40,7 @@ export default function CareerAdvisor() {
           text: data.reply,
         },
       ]);
-    } catch (err) {
+    } catch {
       setChat((prev) => [
         ...prev,
         {

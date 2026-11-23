@@ -1,4 +1,4 @@
-require("dotenv").config();
+if (require.main === module) require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -9,6 +9,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use("/api/resume", require("./routes/resume"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/xp", require("./routes/xp"));
 app.use("/api/quiz", require("./routes/quiz"));
@@ -27,7 +28,18 @@ app.get("/", (req, res) => {
   });
 });
 
-mongoose
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status || 500;
+  if (status >= 500) console.error(error.message);
+  res.status(status).json({ msg: status < 500 ? error.message : "Server error" });
+});
+
+module.exports = app;
+
+if (require.main === module) {
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+  mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     console.log("✅ MongoDB Connected");
@@ -40,5 +52,7 @@ mongoose
   })
   .catch((err) => {
     console.error("❌ MongoDB Connection Error:");
-    console.error(err);
+    console.error(err.message);
+    process.exitCode = 1;
   });
+}

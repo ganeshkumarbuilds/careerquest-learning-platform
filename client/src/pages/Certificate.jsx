@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+
 
 export default function Certificate() {
   const [user, setUser] = useState(null);
@@ -12,45 +11,25 @@ export default function Certificate() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchCertificate();
+    API.get("/certificate/check").then(({ data }) => {
+      setUser({ ...data.user, issuedAt: data.issuedAt });
+      setEligible(data.eligible);
+    }).catch(() => setUser(null)).finally(() => setLoading(false));
   }, []);
 
-  const fetchCertificate = async () => {
-    try {
-      const { data } = await API.get("/certificate/check");
-
-      setUser(data.user);
-      setEligible(data.eligible);
-    } catch (err) {
-      console.error(err);
-    }
-
-    setLoading(false);
-  };
-
   const downloadPDF = async () => {
-    const certificate = document.getElementById("certificate");
-
-    const canvas = await html2canvas(certificate, {
-      scale: 2,
-    });
-
-    const imgData = canvas.toDataURL("image/png");
-
-    const pdf = new jsPDF("landscape");
-
-    pdf.addImage(
-      imgData,
-      "PNG",
-      5,
-      5,
-      287,
-      200
-    );
-
-    pdf.save(
-      `CareerQuest-Certificate-${user?.name}.pdf`
-    );
+    try {
+      const [{ default: jsPDF }, { toCanvas }] = await Promise.all([import("jspdf"), import("html-to-image")]);
+      const canvas = await toCanvas(document.getElementById("certificate"), { pixelRatio: 2, backgroundColor: "#fff" });
+      const pdf = new jsPDF("landscape");
+      const scale = Math.min(287 / canvas.width, 200 / canvas.height);
+      const width = canvas.width * scale;
+      const height = canvas.height * scale;
+      pdf.addImage(canvas, "PNG", (297 - width) / 2, (210 - height) / 2, width, height);
+      pdf.save(`CareerQuest-Certificate-${user.name}.pdf`);
+    } catch {
+      alert("Unable to download your certificate. Please retry.");
+    }
   };
 
   const levelTitles = {
@@ -79,6 +58,7 @@ export default function Certificate() {
     );
   }
 
+  if (!user) return <p role="alert">Unable to load certificate. Refresh to retry.</p>;
   if (!eligible) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-6">
@@ -250,7 +230,7 @@ export default function Certificate() {
               </p>
 
               <h4 className="font-bold text-xl">
-                {new Date().toLocaleDateString()}
+                {new Date(user.issuedAt).toLocaleDateString()}
               </h4>
             </div>
 

@@ -6,6 +6,8 @@ export default function Lectures() {
   const navigate = useNavigate();
 
   const [roadmap, setRoadmap] = useState(null);
+  const [watched, setWatched] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
 useEffect(() => {
@@ -17,8 +19,10 @@ useEffect(() => {
         `/roadmaps/${encodeURIComponent(user.career)}`
       );
 
+      setWatched(user.completedTasks || []);
       setRoadmap(res.data.roadmap);
     } catch (err) {
+      setFailed(true);
       console.error(err);
     } finally {
       setLoading(false);
@@ -36,6 +40,7 @@ useEffect(() => {
     );
   }
 
+  if (failed) return <p role="alert">Unable to load lectures. Refresh to retry.</p>;
   if (!roadmap || !roadmap.topics) {
     return (
       <div className="min-h-screen flex items-center justify-center text-xl font-bold">
@@ -110,9 +115,10 @@ useEffect(() => {
                 </a>
 
                 <button
+                  disabled={watched.includes(`Lecture-${topic.title}`)}
                   onClick={async () => {
                     try {
-                      await API.post(
+                      const { data } = await API.post(
                         "/xp/complete",
                         {
                           topic: `Lecture-${topic.title}`,
@@ -120,8 +126,9 @@ useEffect(() => {
                         }
                       );
 
+                      setWatched(data.completedTasks);
                       alert(
-                        `🎉 ${topic.title} completed! +10 XP`
+                        `🎉 ${topic.title} completed! +${data.earned} XP`
                       );
                     } catch (err) {
                       console.error(err);
@@ -132,7 +139,7 @@ useEffect(() => {
                   }}
                   className="bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold cursor-pointer"
                 >
-                  ✅ Mark as Watched
+                  {watched.includes(`Lecture-${topic.title}`) ? "Watched" : "Mark as Watched"}
                 </button>
 
               </div>

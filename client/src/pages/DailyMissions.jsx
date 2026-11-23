@@ -15,6 +15,7 @@ export default function DailyMissions() {
         setMissions(data);
       } catch (err) {
         console.error(err);
+        setMissions(null);
       }
 
       setLoading(false);
@@ -24,41 +25,13 @@ export default function DailyMissions() {
   }, []);
 
   const handleMission = (mission) => {
-    const title = mission.title.toLowerCase();
-
-    if (title.includes("lecture")) {
-      navigate("/lectures");
-      return;
-    }
-
-    if (title.includes("quiz")) {
-      navigate("/ai-quiz");
-      return;
-    }
-
-    if (title.includes("interview")) {
-      navigate("/mock-interview");
-      return;
-    }
-
-    if (title.includes("resume")) {
-      navigate("/resume");
-      return;
-    }
-
-    if (title.includes("internship")) {
-      navigate("/internships");
-      return;
-    }
-
-    if (title.includes("job")) {
-      navigate("/jobs");
-      return;
-    }
-
-    navigate("/dashboard");
+    const paths = { lecture: "/lectures", quiz: "/quiz", interview: "/mock-interview",
+      resume: "/resume", internship: "/internships", job: "/jobs", advisor: "/career-advisor",
+      roadmap: "/roadmap", xp: "/roadmap", streak: "/roadmap" };
+    navigate(paths[mission.missionType] || "/dashboard");
   };
 
+  if (!missions) return <p role="alert">Unable to load missions. Refresh to retry.</p>;
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center">
@@ -75,9 +48,9 @@ export default function DailyMissions() {
     );
   }
 
-  const completed = 2;
-  const total = 3;
-  const progress = (completed / total) * 100;
+  const completed = missions.filter(m => m.completed).length;
+  const total = missions.length;
+  const progress = total ? Math.round(completed / total * 100) : 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 p-6">
@@ -185,7 +158,7 @@ export default function DailyMissions() {
                 <div className="flex items-center justify-between">
 
                   <span className="text-sm text-gray-500">
-                    Complete activity to earn reward
+                    {mission.completed ? "Completed today" : "Complete activity to earn reward"}
                   </span>
 
                   <button

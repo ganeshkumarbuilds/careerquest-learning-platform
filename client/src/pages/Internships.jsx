@@ -15,6 +15,7 @@ export default function Internships() {
         setInternships(data);
       } catch (err) {
         console.error(err);
+        setInternships(null);
       }
       setLoading(false);
     };
@@ -22,6 +23,7 @@ export default function Internships() {
     fetchInternships();
   }, []);
 
+  if (!internships) return <p role="alert">Unable to load internships. Refresh to retry.</p>;
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-2xl">
@@ -73,40 +75,18 @@ export default function Internships() {
               <p className="text-gray-600 mb-4">
                 ⏳ {internship.duration}
               </p>
-              <button
-  onClick={async () => {
-    try {
-      await API.post(
-        "/xp/apply-internship",
-        {
-          internshipId:
-            internship._id,
-        }
-      );
-
-      window.open(
-        internship.applyLink,
-        "_blank"
-      );
-
-      alert(
-        "🎉 +50 XP awarded for internship application!"
-      );
-    } catch (err) {
-      window.open(
-        internship.applyLink,
-        "_blank"
-      );
-
-      alert(
-        "You already received XP for this internship."
-      );
-    }
-  }}
-  className="bg-green-600 text-white px-5 py-3 rounded-xl font-bold"
->
-  Apply Now 🚀
-</button>
+              <a href={internship.applyLink} target="_blank" rel="noopener noreferrer"
+                onClick={async () => {
+                  try {
+                    const { data } = await API.post("/xp/apply-internship", { internshipId: internship._id });
+                    alert(`+${data.earned} XP awarded`);
+                  } catch (error) {
+                    alert(error.response?.data?.msg || "Unable to save internship progress");
+                  }
+                }}
+                className="inline-block bg-green-600 text-white px-5 py-3 rounded-xl font-bold">
+                Apply Now
+              </a>
 
               
             </div>

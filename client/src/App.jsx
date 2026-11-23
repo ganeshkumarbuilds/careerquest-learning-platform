@@ -22,7 +22,7 @@ import Certificate from "./pages/Certificate";
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("token");
 
-  return token ? children : <Navigate to="/login" />;
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 export default function App() {
@@ -33,7 +33,7 @@ export default function App() {
         {/* Default Route */}
         <Route
           path="/"
-          element={<Navigate to="/login" />}
+          element={<Navigate to="/login" replace />}
         />
 
         {/* Auth */}
@@ -43,7 +43,7 @@ export default function App() {
         />
         <Route
   path="/certificate"
-  element={<Certificate />}
+  element={<ProtectedRoute><Certificate /></ProtectedRoute>}
 />
 
         <Route
@@ -60,7 +60,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/missions" element={<DailyMissions />} />
+        <Route path="/missions" element={<ProtectedRoute><DailyMissions /></ProtectedRoute>} />
 
         {/* Learning */}
         <Route
@@ -99,7 +99,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/internships" element={<Internships />} />
+        <Route path="/internships" element={<ProtectedRoute><Internships /></ProtectedRoute>} />
 
         <Route
           path="/badges"
@@ -148,7 +148,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/jobs" element={<Jobs />} />
+        <Route path="/jobs" element={<ProtectedRoute><Jobs /></ProtectedRoute>} />
 
 
         {/* 404 */}

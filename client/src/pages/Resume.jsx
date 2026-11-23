@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import API from '../configs/axios';
 import { useNavigate } from 'react-router-dom';
 
 const ATS_KEYWORDS = {
@@ -25,7 +26,6 @@ const TIPS = [
 
 export default function Resume() {
   const [file, setFile] = useState(null);
-  const [resumeText, setResumeText] = useState('');
   const [score, setScore] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -37,21 +37,14 @@ export default function Resume() {
   const keywords = ATS_KEYWORDS[career] || ATS_KEYWORDS['Full Stack Dev'];
 
   const handleFile = (f) => {
-    if (!f) return;
-    const allowed = ['application/pdf', 'application/msword',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
-    if (!allowed.includes(f.type)) {
-      alert('Please upload PDF, DOC, DOCX or TXT file!');
+    if (!f || loading) return;
+    if (!/\.(pdf|docx?|txt)$/i.test(f.name) || f.size > 5 * 1024 * 1024) {
+      alert("Select a PDF, Word, or TXT document up to 5 MB.");
       return;
     }
     setFile(f);
     setScore(null);
     setAnalysis(null);
-
-    // Read file as text
-    const reader = new FileReader();
-    reader.onload = (e) => setResumeText(e.target.result);
-    reader.readAsText(f);
   };
 
   const handleDrop = (e) => {
@@ -60,11 +53,20 @@ export default function Resume() {
     handleFile(e.dataTransfer.files[0]);
   };
 
-  const analyzeResume = () => {
-    if (!resumeText.trim()) return;
+  const analyzeResume = async () => {
+    if (!file || loading) return;
     setLoading(true);
-
-    setTimeout(() => {
+    try {
+      let resumeText;
+      if (/\.txt$/i.test(file.name)) {
+        resumeText = await file.text();
+      } else {
+        const form = new FormData();
+        form.append("resume", file);
+        const response = await API.post("/resume/extract", form);
+        resumeText = response.data.text;
+      }
+      if (!resumeText.trim()) throw new Error("The document contains no readable text");
       const text = resumeText.toLowerCase();
 
       const foundKeywords = keywords.filter(k => text.includes(k));
@@ -86,8 +88,12 @@ export default function Resume() {
 
       setScore(totalScore);
       setAnalysis({ foundKeywords, missingKeywords, sections, keywordScore, sectionScore, lengthScore });
+      await API.post("/missions/activity", { type: "resume", score: totalScore });
+    } catch (error) {
+      alert(error.response?.data?.msg || error.message);
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const getScoreColor = (s) => s >= 80 ? 'text-green-600' : s >= 60 ? 'text-yellow-600' : 'text-red-500';
@@ -117,7 +123,7 @@ export default function Resume() {
           <div>
             <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 mb-4">
               <h2 className="text-xl font-black text-gray-800 mb-2">Upload Your Resume</h2>
-              <p className="text-gray-400 text-sm mb-5">Supports PDF, DOC, DOCX, TXT files</p>
+              <p className="text-gray-400 text-sm mb-5">PDF and Word files are sent to the CareerQuest server for text extraction when you check your score. TXT files are read in your browser. Maximum 5 MB.</p>
 
               {/* Drop Zone */}
               <div

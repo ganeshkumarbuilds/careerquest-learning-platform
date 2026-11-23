@@ -36,7 +36,7 @@ export default function MockInterview() {
   };
 
   const evaluateAnswer = async () => {
-    if (!answer) {
+    if (!answer.trim()) {
       alert("Please enter your answer");
       return;
     }
@@ -56,21 +56,7 @@ export default function MockInterview() {
       setScore(data.score);
       setFeedback(data.feedback);
 
-      let rewardXP = 20;
-
-      if (data.score >= 9) {
-        rewardXP = 100;
-      } else if (data.score >= 7) {
-        rewardXP = 75;
-      } else if (data.score >= 5) {
-        rewardXP = 50;
-      }
-
-      await API.post("/xp/reward", {
-        xp: rewardXP,
-      });
-
-      setXpEarned(rewardXP);
+      setXpEarned(data.earned);
     } catch (err) {
       console.error(err);
       alert("Evaluation failed");
@@ -110,8 +96,9 @@ export default function MockInterview() {
           </h2>
 
           <select
+            disabled={loading}
             value={domain}
-            onChange={(e) => setDomain(e.target.value)}
+            onChange={(e) => { setDomain(e.target.value); setQuestion(""); }}
             className="w-full border rounded-xl px-4 py-3"
           >
             <option>Full Stack Dev</option>

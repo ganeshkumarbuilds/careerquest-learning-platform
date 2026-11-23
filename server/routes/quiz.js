@@ -1,80 +1,28 @@
-const express = require("express");
-const router = express.Router();
+const router = require("express").Router();
 const auth = require("../middleware/auth");
-const User = require("../models/User");
+const quizzes = require("../data/quiz");
+const { updateProgress } = require("../progress");
 
-function calculateLevel(xp) {
-  if (xp >= 6500) return 7;
-  if (xp >= 4500) return 6;
-  if (xp >= 3000) return 5;
-  if (xp >= 1800) return 4;
-  if (xp >= 900) return 3;
-  if (xp >= 400) return 2;
-  return 1;
-}
+router.use(auth);
+router.get("/", (req, res) => res.json(quizzes.map(quiz => ({
+  ...quiz, questions: quiz.questions.map(({ q, options }) => ({ q, options })),
+}))));
 
-function unlockBadges(user) {
-  const badges = [];
-
-  if (user.xp >= 50) badges.push("🚀 Beginner");
-  if (user.xp >= 200) badges.push("⚡ Learner");
-  if (user.xp >= 500) badges.push("🏆 Champion");
-  if (user.level >= 5) badges.push("🎯 Master");
-  if (user.level >= 7) badges.push("👑 Legend");
-  if (user.streak >= 7) badges.push("🔥 Dedicated");
-
-  user.badges = [...new Set([...user.badges, ...badges])];
-}
-
-router.post("/submit", auth, async (req, res) => {
-  try {
-    const { quizKey, score } = req.body;
-
-    const user = await User.findById(req.user.id);
-
-    if (!user) {
-      return res.status(404).json({
-        msg: "User not found",
-      });
-    }
-
-    if (user.quizzesPassed.includes(quizKey)) {
-      return res.status(400).json({
-        msg: "Quiz already completed",
-      });
-    }
-
-    if (score >= 2) {
-      user.quizzesPassed.push(quizKey);
-
-      user.xp += 150;
-
-      user.level = calculateLevel(user.xp);
-
-      unlockBadges(user);
-
-      await user.save();
-
-      return res.json({
-        passed: true,
-        xp: user.xp,
-        level: user.level,
-        badges: user.badges,
-        msg: "+150 XP earned!",
-      });
-    }
-
-    return res.json({
-      passed: false,
-      msg: "Score too low. Try again!",
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      msg: "Server error",
-    });
+router.post("/submit", async (req, res) => {
+  const { quizKey, answers } = req.body || {};
+  const quiz = quizzes.find(q => quizKey === `quiz-level-${q.level}`);
+  if (!quiz || !Array.isArray(answers) || answers.length !== quiz.questions.length ||
+      !answers.every((a, i) => Number.isInteger(a) && a >= 0 && a < quiz.questions[i].options.length)) {
+    return res.status(400).json({ msg: "Submit one answer for each question" });
   }
+  const correct = quiz.questions.map(q => q.answer);
+  const score = correct.filter((answer, i) => answers[i] === answer).length;
+  const passed = score >= 2;
+  const progress = passed && await updateProgress(req.user.id, user => {
+    if (user.quizzesPassed.includes(quizKey)) return;
+    user.quizzesPassed.push(quizKey);
+    return { type: "quiz", xp: 150 };
+  });
+  res.json({ passed, score, correct, earned: progress?.earned || 0 });
 });
-
 module.exports = router;

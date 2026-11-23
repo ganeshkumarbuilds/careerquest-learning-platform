@@ -78,6 +78,7 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
 
+    daily: { day: String, activities: [String], missions: [String], baseXP: Number, bonus: Boolean },
     // Placement Prep
     resumeScore: {
       type: Number,
@@ -99,7 +100,7 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 module.exports = mongoose.model("User", userSchema);
