@@ -79,7 +79,7 @@ public class CareerQuest {
     WebMvcConfigurer apiCors(@Value("${CLIENT_ORIGINS:}") String[] origins) {
         return new WebMvcConfigurer() {
             @Override public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/api/**")
+                registry.addMapping("/**")
                         .allowedOrigins("https://careerquest-frontend.vercel.app",
                                 "https://careerquest-frontend-lxg628x04-ganesh-projects2.vercel.app")
                         .allowedOriginPatterns(origins)
