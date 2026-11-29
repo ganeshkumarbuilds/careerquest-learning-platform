@@ -36,8 +36,8 @@ export default function AIQuiz() {
       setSubmitted(false);
       setAnswers({});
       setScore(0);
-    } catch {
-      toast.error("Failed to generate quiz");
+    } catch (error) {
+      toast.error(error.response?.data?.msg || "Failed to generate quiz");
     }
 
     setLoading(false);

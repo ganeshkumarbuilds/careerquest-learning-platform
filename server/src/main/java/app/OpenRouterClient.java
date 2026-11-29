@@ -43,6 +43,8 @@ class OpenRouterClient {
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(Map.of("model", model, "messages", messages))))
                 .build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 429) throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS, "AI request limit reached. Please try again later.");
             if (response.statusCode() / 100 != 2) throw unavailable();
             JsonNode root = json.readTree(response.body());
             String content = root == null ? "" : root.at("/choices/0/message/content").asText("");

@@ -28,8 +28,8 @@ export default function MockInterview() {
       setScore(null);
       setAnswer("");
       setXpEarned(0);
-    } catch {
-      toast.error("Failed to generate question");
+    } catch (error) {
+      toast.error(error.response?.data?.msg || "Failed to generate question");
     }
 
     setLoading(false);
@@ -57,8 +57,8 @@ export default function MockInterview() {
       setFeedback(data.feedback);
 
       setXpEarned(data.earned);
-    } catch {
-      toast.error("Evaluation failed");
+    } catch (error) {
+      toast.error(error.response?.data?.msg || "Evaluation failed");
     }
 
     setLoading(false);

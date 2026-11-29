@@ -9,6 +9,6 @@ test('Vercel forwards the complete API namespace before serving SPA routes', () 
   const spa = rewrites.findIndex(rule => rule.destination === '/index.html');
   assert.ok(api >= 0 && api < spa, 'The API proxy must precede the SPA fallback');
   const upstream = new URL(rewrites[api].destination);
-  assert.equal(upstream.protocol, 'https:');
+  assert.equal(upstream.origin, 'https://careerquest-backend-docker.onrender.com');
   assert.equal(upstream.pathname, '/api/:path*');
 });

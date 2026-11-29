@@ -47,7 +47,8 @@ public class AccountController {
     @Transactional
     public Map<String,Object> register(@RequestBody JsonNode body) {
         String name = required(body, "name");
-        String email = required(body, "email");
+        String email = required(body, "email").trim();
+        if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) throw ProgressService.bad("Enter a valid email address");
         String password = required(body, "password");
         String career = body.has("career") ? required(body, "career") : "Full Stack Dev";
         if (catalog.levels(career).isMissingNode()) throw ProgressService.bad("Please complete all required fields");

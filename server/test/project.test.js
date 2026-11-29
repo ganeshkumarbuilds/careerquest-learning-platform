@@ -14,6 +14,7 @@ const quizzes = require("../src/main/resources/catalog/quiz.json");
 
 let closeDatabase, api, provider, url, token, userId;
 let aiReply = "";
+let providerStatus = 200;
 async function request(path, body, session = token) {
   const response = await fetch(url + "/api" + path, {
     method: body === undefined ? "GET" : "POST",
@@ -34,7 +35,7 @@ before(async () => {
       res.writeHead(400).end();
       return;
     }
-    res.writeHead(200, { "Content-Type": "application/json" });
+    res.writeHead(providerStatus, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ choices: [{ message: { content: aiReply } }] }));
   }).listen(0, "127.0.0.1");
   await once(provider, "listening");
@@ -107,6 +108,15 @@ test("registration preflight accepts both Vercel origins and rejects unrelated s
       assert.match(response.headers.get("access-control-allow-headers"), /content-type/i);
     }
   }
+});
+
+test("registration validates required fields, email, career and bcrypt byte limit", async () => {
+  const valid = { name: "Example", email: "example@college.test", password: "test-password" };
+  for (const fields of [{ name: "" }, { email: "invalid" }, { password: "" },
+    { career: "unknown" }, { password: "a".repeat(73) }]) {
+    assert.equal((await request("/auth/register", { ...valid, ...fields })).status, 400);
+  }
+  assert.equal((await request("/auth/login", valid)).status, 400);
 });
 
 test("login, validation, protected dashboard and leaderboard", async () => {
@@ -186,6 +196,17 @@ test("server grades quizzes, pays once, and ignores supplied scores", async () =
   assert.equal((await request(path, { quizKey: payload.quizKey, score: 3 })).status, 400);
   assert.equal((await request(path, payload)).data.earned, 150);
   assert.equal((await request(path, payload)).data.earned, 0);
+});
+
+test("provider throttling returns an actionable error", async () => {
+  providerStatus = 429;
+  try {
+    const result = await request("/ai/career-advice", { message: "Practice tips" });
+    assert.equal(result.status, 429);
+    assert.match(result.data.msg, /try again later/i);
+  } finally {
+    providerStatus = 200;
+  }
 });
 
 test("AI feedback, generated quizzes and interview scores survive a dashboard reload", async () => {

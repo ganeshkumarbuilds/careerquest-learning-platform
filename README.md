@@ -49,11 +49,11 @@ npm run seed
 
 On Render, deploy the repository using the root `render.yaml` Blueprint, or create a Web Service with **Docker** as its language. Leave Root Directory and Docker Command empty. The root Dockerfile builds the Java API and packages the shared roadmap catalog. Supply `DATABASE_URL`, `JWT_SECRET`, and `OPENROUTER_API_KEY` in the backend service environment. Use the existing initialized database and signing secret when replacing a service.
 
-If Render assigns a new backend hostname, update the API destination in `client/vercel.json` or set `VITE_API_URL` before redeploying the frontend.
+If Render assigns a new backend hostname, update the API destination in `client/vercel.json` before redeploying the frontend.
 
 Build the backend with `mvn package` in `server`. Run the resulting executable JAR on a Java host and use `GET /` as its health check. No Node.js runtime is required to serve the API.
 
-Build the frontend with `npm ci` and `npm run build` in `client`. Serve `client/dist` with SPA fallback routing. The client uses same-origin `/api` by default. For separate frontend and backend hosts, set `VITE_API_URL` to the Java backend's HTTPS URL ending in `/api` before building the client.
+Build the frontend with `npm ci` and `npm run build` in `client`. Serve `client/dist` with SPA fallback routing. The browser always requests same-origin `/api`. Vercel forwards that path to Render. Remove stale VITE_API_URL settings when redeploying.
 
 ## Verify
 

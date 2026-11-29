@@ -40,12 +40,12 @@ export default function CareerAdvisor() {
           text: data.reply,
         },
       ]);
-    } catch {
+    } catch (error) {
       setChat((prev) => [
         ...prev,
         {
           type: "ai",
-          text: "❌ Failed to get AI response",
+          text: error.response?.data?.msg || "❌ Failed to get AI response",
         },
       ]);
     }
