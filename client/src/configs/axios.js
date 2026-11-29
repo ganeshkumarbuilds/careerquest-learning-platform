@@ -10,7 +10,14 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
-API.interceptors.response.use(response => response, error => {
+API.interceptors.response.use(response => {
+  // All CareerQuest endpoints return JSON. Static hosts can return the SPA
+  // with HTTP 200 for missing API routes, including protected dashboard data.
+  if (response.headers["content-type"]?.includes("text/html")) {
+    throw new Error("The learning service returned a web page. Please check the API connection.");
+  }
+  return response;
+}, error => {
   const sent = error.config?.headers?.Authorization;
   if (error.response?.status === 401 && sent && sent === `Bearer ${localStorage.getItem("token")}`) {
     localStorage.removeItem("user");

@@ -38,7 +38,11 @@ export default function Auth({ register = false }) {
       localStorage.setItem('user', JSON.stringify(data.user));
       navigate('/dashboard', { replace: true });
     } catch (failure) {
-      setError(failure.response?.data?.msg || 'Unable to connect. Please try again.');
+      const status = failure.response?.status;
+      setError(failure.response?.data?.msg || (status === 405
+        ? 'The sign-in service is incorrectly routed. Please contact the site administrator.'
+        : status >= 500 ? 'The account service is temporarily unavailable. Please try again shortly.'
+        : failure.message || 'Unable to connect. Please try again.'));
     } finally {
       setPending(false);
     }
