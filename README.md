@@ -18,10 +18,10 @@ The server reads the existing `server/.env` when started from the repository roo
 | --- | --- |
 | `DATABASE_URL` | Existing PostgreSQL or Neon connection URI, including its TLS settings |
 | `JWT_SECRET` | Keep the existing value so signed login sessions remain valid |
-| `GROQ_API_KEY` | Required for generating AI responses |
+| `OPENROUTER_API_KEY` | Required for generating AI responses |
 | `PORT` | API port, defaults to 5000 |
 | `CLIENT_ORIGINS` | Comma-separated browser origins allowed to call the API, defaults to all |
-| `GROQ_MODEL` | Optional provider model override |
+| `OPENROUTER_MODEL` | Optional model override, defaults to `openrouter/free` |
 
 Start the client in a second terminal.
 
@@ -46,6 +46,10 @@ npm run seed
 ```
 
 ## Build and deploy
+
+On Render, deploy the repository using the root `render.yaml` Blueprint, or create a Web Service with **Docker** as its language. Leave Root Directory and Docker Command empty. The root Dockerfile builds the Java API and packages the shared roadmap catalog. Supply `DATABASE_URL`, `JWT_SECRET`, and `OPENROUTER_API_KEY` in the backend service environment. Use the existing initialized database and signing secret when replacing a service.
+
+If Render assigns a new backend hostname, update the API destination in `client/vercel.json` or set `VITE_API_URL` before redeploying the frontend.
 
 Build the backend with `mvn package` in `server`. Run the resulting executable JAR on a Java host and use `GET /` as its health check. No Node.js runtime is required to serve the API.
 

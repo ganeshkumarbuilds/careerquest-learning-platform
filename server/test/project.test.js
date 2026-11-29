@@ -29,13 +29,18 @@ async function request(path, body, session = token) {
 before(async () => {
   closeDatabase = await testDatabase();
   provider = http.createServer((req, res) => {
+    if (req.method !== "POST" || req.url !== "/api/v1/chat/completions" ||
+        req.headers.authorization !== "Bearer integration-test-key") {
+      res.writeHead(400).end();
+      return;
+    }
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ choices: [{ message: { content: aiReply } }] }));
   }).listen(0, "127.0.0.1");
   await once(provider, "listening");
   process.env.JWT_SECRET = "integration-test-secret";
-  process.env.GROQ_API_KEY = "integration-test-key";
-  process.env.GROQ_BASE_URL = "http://127.0.0.1:" + provider.address().port;
+  process.env.OPENROUTER_API_KEY = "integration-test-key";
+  process.env.OPENROUTER_BASE_URL = "http://127.0.0.1:" + provider.address().port + "/api/v1";
   const schema = (await db.query("SELECT current_schema() AS name")).rows[0].name;
   assert.match(schema, /^test_[a-f0-9]{24}$/);
   const target = new URL(process.env.TEST_DATABASE_URL);

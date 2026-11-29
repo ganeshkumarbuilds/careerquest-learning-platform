@@ -16,20 +16,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class GroqClient {
+class OpenRouterClient {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private final ObjectMapper json;
     private final String key;
     private final String model;
     private final URI endpoint;
 
-    GroqClient(ObjectMapper json, @Value("${GROQ_API_KEY:}") String key,
-               @Value("${GROQ_BASE_URL:https://api.groq.com}") String baseUrl,
-               @Value("${GROQ_MODEL:llama-3.3-70b-versatile}") String model) {
+    OpenRouterClient(ObjectMapper json, @Value("${OPENROUTER_API_KEY:}") String key,
+               @Value("${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}") String baseUrl,
+               @Value("${OPENROUTER_MODEL:openrouter/free}") String model) {
         this.json = json;
         this.key = key;
         this.model = model;
-        this.endpoint = URI.create(baseUrl.replaceAll("/+$", "") + "/openai/v1/chat/completions");
+        this.endpoint = URI.create(baseUrl.replaceAll("/+$", "") + "/chat/completions");
     }
 
     String complete(String system, String prompt) {

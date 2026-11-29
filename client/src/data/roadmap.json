@@ -15,18 +15,18 @@
       "resources": [
         {
           "title": "HTML & CSS Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=mU6anWqZJcc"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=a_iQb1lnAEQ"
         },
         {
           "title": "JavaScript Full Course",
           "channel": "Programming with Mosh",
-          "url": "https://youtube.com/watch?v=W6NZfCO5SIk"
+          "url": "https://www.youtube.com/watch?v=W6NZfCO5SIk"
         },
         {
           "title": "Git & GitHub Crash Course",
           "channel": "Traversy Media",
-          "url": "https://youtube.com/watch?v=SWYqp7iY_Tc"
+          "url": "https://www.youtube.com/watch?v=vA5TTz6BXhY"
         }
       ]
     },
@@ -45,18 +45,18 @@
       "resources": [
         {
           "title": "JavaScript ES6+ Course",
-          "channel": "Traversy Media",
-          "url": "https://youtube.com/watch?v=WZQc7RUAg18"
+          "channel": "Programming with Mosh",
+          "url": "https://www.youtube.com/watch?v=NCwa_xi0Uuc"
         },
         {
           "title": "Async JavaScript",
-          "channel": "Fireship",
-          "url": "https://youtube.com/watch?v=PoRJizFvM7s"
+          "channel": "Traversy Media",
+          "url": "https://www.youtube.com/watch?v=PoRJizFvM7s"
         },
         {
           "title": "Fetch API Tutorial",
-          "channel": "The Net Ninja",
-          "url": "https://youtube.com/watch?v=drK3h-yGAJ0"
+          "channel": "Net Ninja",
+          "url": "https://www.youtube.com/watch?v=drK6mdA9d_M"
         }
       ]
     },
@@ -76,17 +76,17 @@
         {
           "title": "React JS Full Course",
           "channel": "Dave Gray",
-          "url": "https://youtube.com/watch?v=RVFAyFWO4go"
+          "url": "https://www.youtube.com/watch?v=RVFAyFWO4go"
         },
         {
           "title": "Redux Toolkit Tutorial",
           "channel": "Dave Gray",
-          "url": "https://youtube.com/watch?v=NqzdVN2tyvQ"
+          "url": "https://www.youtube.com/watch?v=NqzdVN2tyvQ"
         },
         {
           "title": "React Router Tutorial",
-          "channel": "Codevolution",
-          "url": "https://youtube.com/watch?v=Ul3y1LXxzdU"
+          "channel": "Web Dev Simplified",
+          "url": "https://www.youtube.com/watch?v=Ul3y1LXxzdU"
         }
       ]
     },
@@ -106,17 +106,17 @@
         {
           "title": "Node.js Full Course",
           "channel": "Dave Gray",
-          "url": "https://youtube.com/watch?v=f2EqECiTBL8"
+          "url": "https://www.youtube.com/watch?v=f2EqECiTBL8"
         },
         {
           "title": "MongoDB & Mongoose",
           "channel": "Web Dev Simplified",
-          "url": "https://youtube.com/watch?v=DZBGEVgL2eE"
+          "url": "https://www.youtube.com/watch?v=DZBGEVgL2eE"
         },
         {
           "title": "JWT Auth Tutorial",
           "channel": "Web Dev Simplified",
-          "url": "https://youtube.com/watch?v=mbsmsi7l3r4"
+          "url": "https://www.youtube.com/watch?v=mbsmsi7l3r4"
         }
       ]
     },
@@ -135,18 +135,18 @@
       "resources": [
         {
           "title": "DSA Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=8hly31xKli0"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=8hly31xKli0"
         },
         {
           "title": "Blind 75 Solutions",
-          "channel": "NeetCode",
-          "url": "https://youtube.com/watch?v=KLlXCFG5TnA"
+          "channel": "Destination Engineer (Formally Destination FAANG)",
+          "url": "https://www.youtube.com/watch?v=PieZjz2Pyhw"
         },
         {
           "title": "Dynamic Programming",
           "channel": "Aditya Verma",
-          "url": "https://youtube.com/watch?v=nqowUJzG-iM"
+          "url": "https://www.youtube.com/watch?v=nqowUJzG-iM"
         }
       ]
     },
@@ -165,18 +165,18 @@
       "resources": [
         {
           "title": "MERN Stack Project",
-          "channel": "Traversy Media",
-          "url": "https://youtube.com/watch?v=CDtPMR5y0QU"
+          "channel": "Bassir | Kids' Coding Teacher",
+          "url": "https://www.youtube.com/watch?v=CDtPMR5y0QU"
         },
         {
           "title": "Real-Time Chat App",
-          "channel": "JavaScript Mastery",
-          "url": "https://youtube.com/watch?v=HwCqsOis894"
+          "channel": "Codesistency",
+          "url": "https://www.youtube.com/watch?v=HwCqsOis894"
         },
         {
           "title": "GitHub Actions CI/CD",
           "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=R8_veQiYBjI"
+          "url": "https://www.youtube.com/watch?v=R8_veQiYBjI"
         }
       ]
     },
@@ -195,18 +195,18 @@
       "resources": [
         {
           "title": "System Design Basics",
-          "channel": "ByteByteGo",
-          "url": "https://youtube.com/watch?v=i53Gi_K3o7I"
+          "channel": "NeetCode",
+          "url": "https://www.youtube.com/watch?v=i53Gi_K3o7I"
         },
         {
           "title": "HR Interview Questions",
-          "channel": "CS Dojo",
-          "url": "https://youtube.com/watch?v=cAAwnhPRxMo"
+          "channel": "upGrad",
+          "url": "https://www.youtube.com/watch?v=zIm_k9j0C50"
         },
         {
           "title": "Salary Negotiation",
-          "channel": "Negotiation Mastery",
-          "url": "https://youtube.com/watch?v=XY5SeCl_8NE"
+          "channel": "I Will Teach You To Be Rich",
+          "url": "https://www.youtube.com/watch?v=XY5SeCl_8NE"
         }
       ]
     }
@@ -227,18 +227,18 @@
       "resources": [
         {
           "title": "Python Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=8DvywoWv6fI"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=8DvywoWv6fI"
         },
         {
           "title": "NumPy & Pandas Tutorial",
-          "channel": "Keith Galli",
-          "url": "https://youtube.com/watch?v=vmEHCJofslg"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=r-uOLxNrNk8"
         },
         {
           "title": "Statistics for ML",
-          "channel": "StatQuest",
-          "url": "https://youtube.com/watch?v=qBigTkBLU6g"
+          "channel": "Krish Naik",
+          "url": "https://www.youtube.com/watch?v=LZzq1zSL1bs"
         }
       ]
     },
@@ -257,18 +257,18 @@
       "resources": [
         {
           "title": "ML Full Course",
-          "channel": "Stanford Online",
-          "url": "https://youtube.com/watch?v=jGwO_UgTS7I"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=i_LwzRVP7bg"
         },
         {
           "title": "Scikit-Learn Tutorial",
-          "channel": "Corey Schafer",
-          "url": "https://youtube.com/watch?v=0B5eIE_1vpU"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=0B5eIE_1vpU"
         },
         {
           "title": "Random Forests Explained",
-          "channel": "StatQuest",
-          "url": "https://youtube.com/watch?v=J4Wdy0Wc_xQ"
+          "channel": "StatQuest with Josh Starmer",
+          "url": "https://www.youtube.com/watch?v=J4Wdy0Wc_xQ"
         }
       ]
     },
@@ -287,18 +287,18 @@
       "resources": [
         {
           "title": "Deep Learning Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=tPYj3fFJGjk"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=HJd1I3FdSnY"
         },
         {
           "title": "PyTorch for Deep Learning",
-          "channel": "Daniel Bourke",
-          "url": "https://youtube.com/watch?v=V_xro1bcAuA"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=V_xro1bcAuA"
         },
         {
           "title": "Transformers Explained",
           "channel": "Andrej Karpathy",
-          "url": "https://youtube.com/watch?v=kCc8FmEb1nY"
+          "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY"
         }
       ]
     },
@@ -318,17 +318,17 @@
         {
           "title": "End-to-End ML Project",
           "channel": "Krish Naik",
-          "url": "https://youtube.com/watch?v=fiz1ORTBGpY"
+          "url": "https://www.youtube.com/watch?v=MJ1vWb1rGwM"
         },
         {
           "title": "Streamlit for ML Apps",
           "channel": "Data Professor",
-          "url": "https://youtube.com/watch?v=ZZ4B0QUHuNc"
+          "url": "https://www.youtube.com/watch?v=8M20LyCZDOY"
         },
         {
           "title": "Kaggle for Beginners",
           "channel": "Abhishek Thakur",
-          "url": "https://youtube.com/watch?v=GJBc9aN5ZCk"
+          "url": "https://www.youtube.com/watch?v=_55G24aghPY"
         }
       ]
     },
@@ -347,18 +347,18 @@
       "resources": [
         {
           "title": "NLP with HuggingFace",
-          "channel": "Abhishek Thakur",
-          "url": "https://youtube.com/watch?v=00GKzGyWFEs"
+          "channel": "Hugging Face",
+          "url": "https://www.youtube.com/watch?v=tiZFewofSLM"
         },
         {
           "title": "LangChain Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=lG7Uxts9SXs"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=lG7Uxts9SXs"
         },
         {
           "title": "RAG from Scratch",
-          "channel": "LangChain",
-          "url": "https://youtube.com/watch?v=sVcwVQRHIc8"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=sVcwVQRHIc8"
         }
       ]
     },
@@ -377,18 +377,18 @@
       "resources": [
         {
           "title": "MLOps Full Course",
-          "channel": "Krish Naik",
-          "url": "https://youtube.com/watch?v=pLRmtQ26sWo"
+          "channel": "DSwithBappy",
+          "url": "https://www.youtube.com/watch?v=w71RHxAWxaM"
         },
         {
           "title": "Docker for Data Scientists",
-          "channel": "Corey Schafer",
-          "url": "https://youtube.com/watch?v=Kyzwdr-GJ20"
+          "channel": "Krish Naik",
+          "url": "https://www.youtube.com/watch?v=8vmKtS8W7IQ"
         },
         {
           "title": "MLflow Tutorial",
-          "channel": "Weights & Biases",
-          "url": "https://youtube.com/watch?v=859OxXrt_TI"
+          "channel": "codebasics",
+          "url": "https://www.youtube.com/watch?v=6ngxBkx05Fs"
         }
       ]
     },
@@ -407,18 +407,18 @@
       "resources": [
         {
           "title": "ML Interview Questions",
-          "channel": "Krish Naik",
-          "url": "https://youtube.com/watch?v=e9bV_7oEDzc"
+          "channel": "Analytics Vidhya",
+          "url": "https://www.youtube.com/watch?v=98D0AXj05i8"
         },
         {
           "title": "How to Get ML Job",
           "channel": "Nicholas Renotte",
-          "url": "https://youtube.com/watch?v=pMkGQGRWd00"
+          "url": "https://www.youtube.com/watch?v=xSElsMUqFqI"
         },
         {
           "title": "Data Science Resume Tips",
-          "channel": "Ken Jee",
-          "url": "https://youtube.com/watch?v=xrhPjE7wHas"
+          "channel": "Kaggle",
+          "url": "https://www.youtube.com/watch?v=xrhPjE7wHas"
         }
       ]
     }
@@ -439,18 +439,18 @@
       "resources": [
         {
           "title": "UI Design Fundamentals",
-          "channel": "DesignCourse",
-          "url": "https://youtube.com/watch?v=tRpoI6vkqLs"
+          "channel": "Scrimba",
+          "url": "https://www.youtube.com/watch?v=vD3B6guUI0o"
         },
         {
           "title": "Color Theory for Designers",
           "channel": "Flux Academy",
-          "url": "https://youtube.com/watch?v=_2LLXnUdUIc"
+          "url": "https://www.youtube.com/watch?v=TwaWKfEkMRk"
         },
         {
           "title": "Typography Tutorial",
           "channel": "The Futur",
-          "url": "https://youtube.com/watch?v=yAuUDyUC-GM"
+          "url": "https://www.youtube.com/watch?v=QrNi9FmdlxY"
         }
       ]
     },
@@ -469,18 +469,18 @@
       "resources": [
         {
           "title": "Figma Full Course",
-          "channel": "DesignCourse",
-          "url": "https://youtube.com/watch?v=jwCmIBJ8Jtc"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=jwCmIBJ8Jtc"
         },
         {
           "title": "Figma Auto Layout",
-          "channel": "Mizko",
-          "url": "https://youtube.com/watch?v=TyaGpGDFczw"
+          "channel": "Figma",
+          "url": "https://www.youtube.com/watch?v=1odqpkfkDL8"
         },
         {
           "title": "Design Systems in Figma",
           "channel": "Figma",
-          "url": "https://youtube.com/watch?v=EK-pHkc5EL4"
+          "url": "https://www.youtube.com/watch?v=YLo6g58vUm0"
         }
       ]
     },
@@ -499,18 +499,18 @@
       "resources": [
         {
           "title": "UX Design Full Course",
-          "channel": "Google UX Design",
-          "url": "https://youtube.com/watch?v=t0aCoqXKFOU"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=c9Wg6Cb_YlU"
         },
         {
           "title": "How to Do User Research",
-          "channel": "AJ&Smart",
-          "url": "https://youtube.com/watch?v=7s_gCkSPfXI"
+          "channel": "CareerFoundry",
+          "url": "https://www.youtube.com/watch?v=Q_m1-3mCyiI"
         },
         {
           "title": "Wireframing for Beginners",
           "channel": "CareerFoundry",
-          "url": "https://youtube.com/watch?v=KdfO_e0yK-g"
+          "url": "https://www.youtube.com/watch?v=KdfO_e0yK-g"
         }
       ]
     },
@@ -529,18 +529,18 @@
       "resources": [
         {
           "title": "How to Create UX Case Study",
-          "channel": "AJ&Smart",
-          "url": "https://youtube.com/watch?v=nSoXExZzoAs"
+          "channel": "Aliena Cai",
+          "url": "https://www.youtube.com/watch?v=044MI9uH1c4"
         },
         {
           "title": "Portfolio Website for UX",
           "channel": "Flux Academy",
-          "url": "https://youtube.com/watch?v=oMc88hLMhLA"
+          "url": "https://www.youtube.com/watch?v=OMeYM-ubfkw"
         },
         {
           "title": "Figma Prototyping Tutorial",
           "channel": "DesignCourse",
-          "url": "https://youtube.com/watch?v=lTIeZ2ahEkQ"
+          "url": "https://www.youtube.com/watch?v=3q3FV65ZrUs"
         }
       ]
     },
@@ -560,17 +560,17 @@
         {
           "title": "Advanced Figma Prototyping",
           "channel": "Figma",
-          "url": "https://youtube.com/watch?v=Dkz_5eOfSW4"
+          "url": "https://www.youtube.com/watch?v=o3r1CBEFYX4"
         },
         {
           "title": "Micro-interactions in UI",
           "channel": "DesignCourse",
-          "url": "https://youtube.com/watch?v=934MCe3X0pA"
+          "url": "https://www.youtube.com/watch?v=YHYpEMgDPkU"
         },
         {
           "title": "Accessibility in UI Design",
-          "channel": "Google",
-          "url": "https://youtube.com/watch?v=wkvslBGkhZY"
+          "channel": "Figma",
+          "url": "https://www.youtube.com/watch?v=5uvU1-2xq3U"
         }
       ]
     },
@@ -589,18 +589,18 @@
       "resources": [
         {
           "title": "UX Portfolio Tips",
-          "channel": "Google Design",
-          "url": "https://youtube.com/watch?v=vM4J-kBT0jU"
+          "channel": "Aliena Cai",
+          "url": "https://www.youtube.com/watch?v=CR9f5lfD5tQ"
         },
         {
           "title": "Design Interview Prep",
           "channel": "AJ&Smart",
-          "url": "https://youtube.com/watch?v=Gn4QzBhM_qk"
+          "url": "https://www.youtube.com/watch?v=I00LwSMABtk"
         },
         {
           "title": "How to Present UX Work",
-          "channel": "CareerFoundry",
-          "url": "https://youtube.com/watch?v=FbqBSvFpRpg"
+          "channel": "femke.design",
+          "url": "https://www.youtube.com/watch?v=w-PoV_sIWos"
         }
       ]
     },
@@ -620,17 +620,17 @@
         {
           "title": "UX Interview Questions",
           "channel": "CareerFoundry",
-          "url": "https://youtube.com/watch?v=RdTdJNjALl8"
+          "url": "https://www.youtube.com/watch?v=vu3xcQm7cEo"
         },
         {
           "title": "How to Nail Design Interview",
-          "channel": "Femke Design",
-          "url": "https://youtube.com/watch?v=n0EFXNT_OMo"
+          "channel": "UX Tan",
+          "url": "https://www.youtube.com/watch?v=MiIkYjB8Egs"
         },
         {
           "title": "Salary Negotiation",
           "channel": "The Futur",
-          "url": "https://youtube.com/watch?v=Z0cvsoFKMgU"
+          "url": "https://www.youtube.com/watch?v=lcpxWYaVbLU"
         }
       ]
     }
@@ -651,18 +651,18 @@
       "resources": [
         {
           "title": "Excel for Data Analysis",
-          "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=pCJ15nGFgVg"
+          "channel": "Luke Barousse",
+          "url": "https://www.youtube.com/watch?v=pCJ15nGFgVg"
         },
         {
           "title": "SQL Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=HXV3zeQKqGY"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY"
         },
         {
           "title": "Advanced SQL",
           "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=9URM1_2S0ho"
+          "url": "https://www.youtube.com/watch?v=wp8f2ShK9Ro"
         }
       ]
     },
@@ -682,17 +682,17 @@
         {
           "title": "Python for Data Analysis",
           "channel": "Corey Schafer",
-          "url": "https://youtube.com/watch?v=ZyhVh-qRZPA"
+          "url": "https://www.youtube.com/watch?v=ZyhVh-qRZPA"
         },
         {
           "title": "Matplotlib Full Tutorial",
-          "channel": "Sentdex",
-          "url": "https://youtube.com/watch?v=q7Bo_J8x_dw"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=3Xc3CA655Y4"
         },
         {
           "title": "Statistics for Data Science",
-          "channel": "StatQuest",
-          "url": "https://youtube.com/watch?v=qBigTkBLU6g"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=xxpc-HPKN28"
         }
       ]
     },
@@ -712,17 +712,17 @@
         {
           "title": "Tableau Full Course",
           "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=TPMlZxRRaBQ"
+          "url": "https://www.youtube.com/watch?v=j8FSP8XuFyk"
         },
         {
           "title": "Power BI Full Course",
-          "channel": "Guy in a Cube",
-          "url": "https://youtube.com/watch?v=TmhQCQr_0rA"
+          "channel": "Luke Barousse",
+          "url": "https://www.youtube.com/watch?v=FwjaHCVNBWA"
         },
         {
           "title": "Dashboard Design Best Practices",
           "channel": "Tableau",
-          "url": "https://youtube.com/watch?v=5XWXW9QFKZE"
+          "url": "https://www.youtube.com/watch?v=15zsgCxz3VY"
         }
       ]
     },
@@ -742,17 +742,17 @@
         {
           "title": "Data Analyst Portfolio Project",
           "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=qfyynHBFOsM"
+          "url": "https://www.youtube.com/watch?v=qfyynHBFOsM"
         },
         {
           "title": "EDA Tutorial with Python",
-          "channel": "Ken Jee",
-          "url": "https://youtube.com/watch?v=fHFas1K0i0A"
+          "channel": "Alex The Analyst",
+          "url": "https://www.youtube.com/watch?v=Liv6eeb1VfE"
         },
         {
           "title": "How to Present Data Insights",
-          "channel": "Storytelling with Data",
-          "url": "https://youtube.com/watch?v=8EMW7io4rSI"
+          "channel": "storytelling with data",
+          "url": "https://www.youtube.com/watch?v=Hfx1X9WSGYQ"
         }
       ]
     },
@@ -771,18 +771,18 @@
       "resources": [
         {
           "title": "A/B Testing Full Course",
-          "channel": "Udacity",
-          "url": "https://youtube.com/watch?v=7MpHLVAezgs"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=KZe0C0Qq4p0"
         },
         {
           "title": "Cohort Analysis Tutorial",
-          "channel": "Data School",
-          "url": "https://youtube.com/watch?v=b4Uo5RRyFDM"
+          "channel": "Art+Science with Kevin Hartman",
+          "url": "https://www.youtube.com/watch?v=i-jlC7w1PcE"
         },
         {
           "title": "Business Metrics for Analysts",
-          "channel": "Sundas Khalid",
-          "url": "https://youtube.com/watch?v=dSdFJGE76js"
+          "channel": "Christine Jiang",
+          "url": "https://www.youtube.com/watch?v=NCfvd2wi1z0"
         }
       ]
     },
@@ -802,17 +802,17 @@
         {
           "title": "Data Analyst Portfolio Guide",
           "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=ocdwh0KYeUs"
+          "url": "https://www.youtube.com/watch?v=ocdwh0KYeUs"
         },
         {
           "title": "Data Analyst Resume Tips",
-          "channel": "Ken Jee",
-          "url": "https://youtube.com/watch?v=xrhPjE7wHas"
+          "channel": "Agatha",
+          "url": "https://www.youtube.com/watch?v=iII7vvYRxHE"
         },
         {
           "title": "How to Get Data Analyst Job",
           "channel": "Sundas Khalid",
-          "url": "https://youtube.com/watch?v=J1B2_KBkRIM"
+          "url": "https://www.youtube.com/watch?v=iYiD2Ray9Bk"
         }
       ]
     },
@@ -832,17 +832,17 @@
         {
           "title": "Data Analyst Interview Questions",
           "channel": "Alex The Analyst",
-          "url": "https://youtube.com/watch?v=MSBmAdA7hQ4"
+          "url": "https://www.youtube.com/watch?v=rLKC--8UYSw"
         },
         {
           "title": "SQL Interview Prep",
           "channel": "Ankit Bansal",
-          "url": "https://youtube.com/watch?v=UGzdpDFeKhk"
+          "url": "https://www.youtube.com/watch?v=5kbuhoEw1Xg"
         },
         {
           "title": "Case Study Interview",
           "channel": "Emma Ding",
-          "url": "https://youtube.com/watch?v=S0GsGHvRjM0"
+          "url": "https://www.youtube.com/watch?v=S34frU0b1z4"
         }
       ]
     }
@@ -863,18 +863,21 @@
       "resources": [
         {
           "title": "Linux Command Line Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=sWbUDq4S6Y8"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=sWbUDq4S6Y8",
+          "displayTitle": "Introduction to Linux – Full Course for Beginners"
         },
         {
           "title": "Bash Scripting Course",
-          "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=e7BufAVwDiM"
+          "channel": "You Suck at Programming",
+          "url": "https://www.youtube.com/watch?v=Sx9zG7wa4FA",
+          "displayTitle": "The Complete Bash Scripting Course - Full Length Guide to learning the Bash Shell"
         },
         {
           "title": "Networking Fundamentals",
-          "channel": "NetworkChuck",
-          "url": "https://youtube.com/watch?v=IPvYjXCsTg8"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=fQbBPa0ADvs",
+          "displayTitle": "Computer Networking Fundamentals Course"
         }
       ]
     },
@@ -894,17 +897,20 @@
         {
           "title": "Docker Full Course",
           "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=3c-iBn73dDE"
+          "url": "https://www.youtube.com/watch?v=3c-iBn73dDE",
+          "displayTitle": "Docker Tutorial for Beginners [FULL COURSE in 3 Hours]"
         },
         {
           "title": "Docker Compose Tutorial",
-          "channel": "Fireship",
-          "url": "https://youtube.com/watch?v=HG6yIjZapSA"
+          "channel": "TechWorld with Nana",
+          "url": "https://www.youtube.com/watch?v=SXwC9fSwct8",
+          "displayTitle": "Ultimate Docker Compose Tutorial"
         },
         {
           "title": "Dockerfile Best Practices",
-          "channel": "Bret Fisher",
-          "url": "https://youtube.com/watch?v=JofsaZ3H1qM"
+          "channel": "Docker",
+          "url": "https://www.youtube.com/watch?v=saSJa9YVroA",
+          "displayTitle": "Dockerfile: From Start to Optimized (DockerCon 2023)"
         }
       ]
     },
@@ -924,17 +930,20 @@
         {
           "title": "GitHub Actions Tutorial",
           "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=R8_veQiYBjI"
+          "url": "https://www.youtube.com/watch?v=R8_veQiYBjI",
+          "displayTitle": "GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker"
         },
         {
           "title": "CI/CD Pipeline from Scratch",
-          "channel": "Fireship",
-          "url": "https://youtube.com/watch?v=scEDHsr3APg"
+          "channel": "DevopsLesson",
+          "url": "https://www.youtube.com/watch?v=TJVUqBkWxqw",
+          "displayTitle": "CI/CD Pipeline Using GitHub Actions: Zero to Deployed (Full Course)"
         },
         {
           "title": "Jenkins Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=FX322RVNGj4"
+          "channel": "Tech Tutorials with Piyush",
+          "url": "https://www.youtube.com/watch?v=To-KzPB_EnE",
+          "displayTitle": "Jenkins Tutorial For Beginners | Jenkins Full Course | Jenkins Tutorial"
         }
       ]
     },
@@ -953,18 +962,21 @@
       "resources": [
         {
           "title": "AWS Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=ubCNZFQZZWE"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=zA8guDqfv40",
+          "displayTitle": "AWS Cloud Complete Bootcamp Course"
         },
         {
           "title": "Terraform Full Course",
-          "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=7xngnjfIlK4"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=iRaai1IBlB0",
+          "displayTitle": "Learn Terraform (and AWS) by Building a Dev Environment – Full Course for Beginners"
         },
         {
           "title": "AWS Cloud Practitioner Prep",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=3hLmDS179YE"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=7HKot-brXFE",
+          "displayTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!"
         }
       ]
     },
@@ -984,17 +996,20 @@
         {
           "title": "Kubernetes Full Course",
           "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=X48VuDVv0do"
+          "url": "https://www.youtube.com/watch?v=X48VuDVv0do",
+          "displayTitle": "Kubernetes Tutorial for Beginners [FULL COURSE in 4 Hours]"
         },
         {
           "title": "Helm Charts Tutorial",
           "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=-ykwb1d0DXU"
+          "url": "https://www.youtube.com/watch?v=-ykwb1d0DXU",
+          "displayTitle": "What is Helm in Kubernetes? Helm and Helm Charts explained  | Kubernetes Tutorial 23"
         },
         {
           "title": "Kubernetes on AWS EKS",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=pMkGQGRWd00"
+          "channel": "TechWorld with Nana",
+          "url": "https://www.youtube.com/watch?v=p6xDCz00TxU",
+          "displayTitle": "AWS EKS - Create Kubernetes cluster on Amazon EKS | the easy way"
         }
       ]
     },
@@ -1013,18 +1028,21 @@
       "resources": [
         {
           "title": "Prometheus & Grafana Tutorial",
-          "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=QoDqxm7ybLc"
+          "channel": "Skillfyme",
+          "url": "https://www.youtube.com/watch?v=F1ubwP_SD8s",
+          "displayTitle": "Prometheus and Grafana Tutorial for Beginners | Node Exporter Setup"
         },
         {
           "title": "DevSecOps Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=XnFLQcc-Dos"
+          "channel": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=J73MELGF6u0",
+          "displayTitle": "What is DevSecOps?"
         },
         {
           "title": "ELK Stack Tutorial",
-          "channel": "Traversy Media",
-          "url": "https://youtube.com/watch?v=4X0WLg05ASw"
+          "channel": "Official Elastic Community",
+          "url": "https://www.youtube.com/watch?v=gS_nHTWZEJ8",
+          "displayTitle": "Beginner's Crash Course to Elastic Stack -  Part 1: Intro to Elasticsearch and Kibana"
         }
       ]
     },
@@ -1043,18 +1061,21 @@
       "resources": [
         {
           "title": "DevOps Interview Questions",
-          "channel": "TechWorld with Nana",
-          "url": "https://youtube.com/watch?v=j3jNXhUNVA0"
+          "channel": "edureka!",
+          "url": "https://www.youtube.com/watch?v=clZgb8GA6xI",
+          "displayTitle": "DevOps Interview Questions & Answers | DevOps Interview Preparation 2024 | DevOps Training | Edureka"
         },
         {
           "title": "SRE Interview Prep",
-          "channel": "Google SRE",
-          "url": "https://youtube.com/watch?v=uTEL8Ff1Zvk"
+          "channel": "IristheVirus",
+          "url": "https://www.youtube.com/watch?v=gAFbdDVnT7I",
+          "displayTitle": "Google SRE virtual on-site interview: Part 1 | How to Prep | Why SRE? | Study Guide"
         },
         {
           "title": "System Design for DevOps",
-          "channel": "ByteByteGo",
-          "url": "https://youtube.com/watch?v=i53Gi_K3o7I"
+          "channel": "KodeKloud",
+          "url": "https://www.youtube.com/watch?v=SE2KF-vxvS0",
+          "displayTitle": "System Design for Beginners (2026)"
         }
       ]
     }
@@ -1075,18 +1096,21 @@
       "resources": [
         {
           "title": "Networking for Hackers",
-          "channel": "NetworkChuck",
-          "url": "https://youtube.com/watch?v=IPvYjXCsTg8"
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=fQbBPa0ADvs",
+          "displayTitle": "Computer Networking Fundamentals Course"
         },
         {
           "title": "Kali Linux Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=lZAoFs75_cs"
+          "channel": "Grow with Google",
+          "url": "https://www.youtube.com/watch?v=-E97kKJTBxc",
+          "displayTitle": "Linux in Cybersecurity for Beginners | Google Cybersecurity Certificate"
         },
         {
           "title": "TryHackMe Beginner Guide",
-          "channel": "John Hammond",
-          "url": "https://youtube.com/watch?v=rTazoqvuq3o"
+          "channel": "WireDogSec",
+          "url": "https://www.youtube.com/watch?v=sQgpPcGQHus",
+          "displayTitle": "Blue Team Introduction: SOC Foundations | TryHackMe | SOC Level 1 2025"
         }
       ]
     },
@@ -1105,18 +1129,21 @@
       "resources": [
         {
           "title": "Cryptography Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=AQDCe585Lnc"
+          "channel": "Computerphile",
+          "url": "https://www.youtube.com/watch?v=GSIDS_lvRv4",
+          "displayTitle": "Public Key Cryptography - Computerphile"
         },
         {
           "title": "CompTIA Security+ Course",
           "channel": "Professor Messer",
-          "url": "https://youtube.com/watch?v=9NE33fpQuw8"
+          "url": "https://www.youtube.com/watch?v=STM3EUvL7wg",
+          "displayTitle": "Security Controls - CompTIA Security+ SY0-701 - 1.1"
         },
         {
           "title": "How TLS/HTTPS Works",
-          "channel": "ByteByteGo",
-          "url": "https://youtube.com/watch?v=AlE5X1NlHgg"
+          "channel": "PowerCert Animated Videos",
+          "url": "https://www.youtube.com/watch?v=hExRDVZHhig",
+          "displayTitle": "SSL, TLS, HTTP, HTTPS Explained"
         }
       ]
     },
@@ -1135,18 +1162,21 @@
       "resources": [
         {
           "title": "Ethical Hacking Full Course",
-          "channel": "freeCodeCamp",
-          "url": "https://youtube.com/watch?v=3Kq1MIfTWCE"
+          "channel": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=oMx9lgTtJnM",
+          "displayTitle": "ASM and Vulnerability Management: Why you need both"
         },
         {
           "title": "Metasploit Tutorial",
-          "channel": "David Bombal",
-          "url": "https://youtube.com/watch?v=8lR27r8Y_ik"
+          "channel": "Misk Samater",
+          "url": "https://www.youtube.com/watch?v=Kuvwu4rh6qE",
+          "displayTitle": "SOC Explained with QRadar SIEM & Detecting Attacks"
         },
         {
           "title": "Burp Suite Tutorial",
-          "channel": "PortSwigger",
-          "url": "https://youtube.com/watch?v=G3hpAeoZ4ek"
+          "channel": "IBM Technology",
+          "url": "https://www.youtube.com/watch?v=nthEXs12nFE",
+          "displayTitle": "Cybersecurity Architecture: Application Security"
         }
       ]
     },
@@ -1165,18 +1195,21 @@
       "resources": [
         {
           "title": "OWASP Top 10 Course",
-          "channel": "TCM Security",
-          "url": "https://youtube.com/watch?v=rWHvp7rUka8"
+          "channel": "Aikido Security",
+          "url": "https://www.youtube.com/watch?v=Jzr0Jdnq_EI",
+          "displayTitle": "OWASP Top 10 2025: Your complete guide to securing your applications"
         },
         {
           "title": "SQL Injection Tutorial",
-          "channel": "HackerSploit",
-          "url": "https://youtube.com/watch?v=cx6Xs3F_1Uc"
+          "channel": "Vickie Li Dev",
+          "url": "https://www.youtube.com/watch?v=WONbg6ZjiXk",
+          "displayTitle": "SQL Injection Prevention: Security Simplified"
         },
         {
           "title": "Web Security Academy",
-          "channel": "Rana Khalil",
-          "url": "https://youtube.com/watch?v=qmnBsWuZVj8"
+          "channel": "OWASP LAGOS CHAPTER",
+          "url": "https://www.youtube.com/watch?v=24-OTZVG4Zk",
+          "displayTitle": "Secure Coding Input Validation and Data Sanitization"
         }
       ]
     },
@@ -1195,18 +1228,21 @@
       "resources": [
         {
           "title": "Home Lab Setup",
-          "channel": "NetworkChuck",
-          "url": "https://youtube.com/watch?v=pKeR1x9Klco"
+          "channel": "MyDFIR",
+          "url": "https://www.youtube.com/watch?v=sBsZV21niEA",
+          "displayTitle": "Why you NEED a Home Lab | How To Build a Home Lab (SOC Analyst)"
         },
         {
           "title": "How to Write CTF Writeups",
-          "channel": "John Hammond",
-          "url": "https://youtube.com/watch?v=aUHDT7sTYQA"
+          "channel": "Anvilogic",
+          "url": "https://www.youtube.com/watch?v=15KnfTX2bKc",
+          "displayTitle": "Detection Dispatch Episode 23: Cybersecurity Incident Report Writing Workshop"
         },
         {
           "title": "Bug Bounty for Beginners",
-          "channel": "InsiderPhD",
-          "url": "https://youtube.com/watch?v=qlK174d_uu8"
+          "channel": "HackerOne",
+          "url": "https://www.youtube.com/watch?v=oshHrujqPjc",
+          "displayTitle": "AMA with Authors of The CERT Guide to Coordinated Vulnerability Disclosure"
         }
       ]
     },
@@ -1226,17 +1262,20 @@
         {
           "title": "CompTIA Security+ Prep",
           "channel": "Professor Messer",
-          "url": "https://youtube.com/watch?v=9NE33fpQuw8"
+          "url": "https://www.youtube.com/watch?v=KiEptGbnEBc",
+          "displayTitle": "How to Pass Your SY0-701 Security+ Exam in 2026"
         },
         {
           "title": "eJPT Certification Guide",
-          "channel": "TCM Security",
-          "url": "https://youtube.com/watch?v=T5GlM2-3Dg4"
+          "channel": "nytcc",
+          "url": "https://www.youtube.com/watch?v=o58HpXsyxwA",
+          "displayTitle": "What Is eJPT Certification? Complete Beginner's Guide | INE Security eJPT"
         },
         {
           "title": "How to Build Cyber Portfolio",
-          "channel": "Gerald Auger",
-          "url": "https://youtube.com/watch?v=bANkKkRSb4Q"
+          "channel": "MyDFIR",
+          "url": "https://www.youtube.com/watch?v=p59B-I67yf8",
+          "displayTitle": "Create a Cybersecurity Portfolio on Github (GUIDE)"
         }
       ]
     },
@@ -1255,18 +1294,21 @@
       "resources": [
         {
           "title": "Cybersecurity Interview Questions",
-          "channel": "TCM Security",
-          "url": "https://youtube.com/watch?v=Dv-mMl59Cjk"
+          "channel": "Intellipaat",
+          "url": "https://www.youtube.com/watch?v=v0el2gamx0Q",
+          "displayTitle": "Top 30 Cyber Security Interview Questions & Answers 2025 | Cyber Security Job Interview| Intellipaat"
         },
         {
           "title": "SOC Analyst Interview Prep",
-          "channel": "Gerald Auger",
-          "url": "https://youtube.com/watch?v=3c-iBn73dDE"
+          "channel": "LetsDefend",
+          "url": "https://www.youtube.com/watch?v=oOhNOt10K2M",
+          "displayTitle": "SOC Analyst Interview Questions"
         },
         {
           "title": "How to Get Into Cybersecurity",
-          "channel": "NetworkChuck",
-          "url": "https://youtube.com/watch?v=pBeHVFCl2_o"
+          "channel": "Simply Cyber - Gerald Auger, PhD",
+          "url": "https://www.youtube.com/watch?v=4d-qmWLt90E",
+          "displayTitle": "How to Get Into Cybersecurity with No Experience"
         }
       ]
     }
