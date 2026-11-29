@@ -38,6 +38,7 @@ before(async () => {
     res.end(JSON.stringify({ choices: [{ message: { content: aiReply } }] }));
   }).listen(0, "127.0.0.1");
   await once(provider, "listening");
+  process.env.CLIENT_ORIGINS = "";
   process.env.JWT_SECRET = "integration-test-secret";
   process.env.OPENROUTER_API_KEY = "integration-test-key";
   process.env.OPENROUTER_BASE_URL = "http://127.0.0.1:" + provider.address().port + "/api/v1";
@@ -86,6 +87,26 @@ after(async () => {
     provider.closeAllConnections();
   });
   if (closeDatabase) await closeDatabase();
+});
+
+test("registration preflight accepts both Vercel origins and rejects unrelated sites", async () => {
+  for (const origin of ["https://careerquest-frontend.vercel.app",
+    "https://careerquest-frontend-lxg628x04-ganesh-projects2.vercel.app", "https://unrelated.vercel.app"]) {
+    const response = await fetch(url + "/api/auth/register", {
+      method: "OPTIONS",
+      headers: { Origin: origin, "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "authorization,content-type" },
+    });
+    if (origin === "https://unrelated.vercel.app") {
+      assert.equal(response.status, 403);
+      assert.equal(response.headers.get("access-control-allow-origin"), null);
+    } else {
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("access-control-allow-origin"), origin);
+      assert.match(response.headers.get("access-control-allow-headers"), /authorization/i);
+      assert.match(response.headers.get("access-control-allow-headers"), /content-type/i);
+    }
+  }
 });
 
 test("login, validation, protected dashboard and leaderboard", async () => {

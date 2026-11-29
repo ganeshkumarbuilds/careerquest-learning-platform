@@ -76,10 +76,16 @@ public class CareerQuest {
     }
 
     @Bean
-    WebMvcConfigurer apiCors(@Value("${CLIENT_ORIGINS:*}") String[] origins) {
+    WebMvcConfigurer apiCors(@Value("${CLIENT_ORIGINS:}") String[] origins) {
         return new WebMvcConfigurer() {
             @Override public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/api/**").allowedOrigins(origins).allowedMethods("GET", "POST", "OPTIONS");
+                registry.addMapping("/api/**")
+                        .allowedOrigins("https://careerquest-frontend.vercel.app",
+                                "https://careerquest-frontend-lxg628x04-ganesh-projects2.vercel.app")
+                        .allowedOriginPatterns(origins)
+                        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                        .allowedHeaders("*")
+                        .allowCredentials(false);
             }
         };
     }

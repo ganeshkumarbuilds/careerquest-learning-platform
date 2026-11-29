@@ -20,7 +20,7 @@ The server reads the existing `server/.env` when started from the repository roo
 | `JWT_SECRET` | Keep the existing value so signed login sessions remain valid |
 | `OPENROUTER_API_KEY` | Required for generating AI responses |
 | `PORT` | API port, defaults to 5000 |
-| `CLIENT_ORIGINS` | Comma-separated browser origins allowed to call the API, defaults to all |
+| `CLIENT_ORIGINS` | Additional comma-separated allowed origins or patterns. Production and the configured Vercel preview are allowed by default |
 | `OPENROUTER_MODEL` | Optional model override, defaults to `openrouter/free` |
 
 Start the client in a second terminal.
