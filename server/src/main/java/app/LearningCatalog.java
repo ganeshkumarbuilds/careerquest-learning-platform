@@ -3,6 +3,7 @@ package app;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -58,7 +59,18 @@ class LearningCatalog {
                 FROM roadmap_topics t JOIN roadmaps r ON t.roadmap_id = r._id
                 WHERE r.career = ? ORDER BY t.position
                 """, career);
-        if (!saved.isEmpty()) return json.valueToTree(saved);
+        if (!saved.isEmpty()) {
+            ArrayNode topics = json.valueToTree(saved);
+            var resources = new java.util.HashMap<String, JsonNode>();
+            for (var level : levels(career)) {
+                for (var resource : level.path("resources")) resources.put(resource.path("title").asText(), resource);
+            }
+            for (var topic : topics) {
+                var resource = resources.get(topic.path("title").asText());
+                if (resource != null) ((ObjectNode) topic).set("lectureUrl", resource.get("url"));
+            }
+            return topics;
+        }
         ArrayNode topics = json.createArrayNode();
         for (var level : levels(career)) {
             for (var resource : level.path("resources")) {

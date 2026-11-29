@@ -2,6 +2,7 @@ import { Toaster } from 'react-hot-toast';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, Link, useNavigate } from 'react-router-dom';
 import { useSyncExternalStore } from 'react';
 import Auth from './pages/Auth';
+import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Roadmap from './pages/Roadmap';
 import Quiz from './pages/Quiz';
@@ -55,6 +56,7 @@ function Workspace() {
 export default function App() {
   return (
     <BrowserRouter><Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Auth key="login" />} />
       <Route path="/register" element={<Auth key="register" register />} />
       <Route element={<Workspace />}>{Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}</Route>

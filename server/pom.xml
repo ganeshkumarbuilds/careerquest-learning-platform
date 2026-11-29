@@ -23,6 +23,11 @@
   <build>
     <resources>
       <resource><directory>src/main/resources</directory></resource>
+      <resource>
+        <directory>../client/src/data</directory>
+        <includes><include>roadmap.json</include></includes>
+        <targetPath>catalog</targetPath>
+      </resource>
       <resource><directory>migrations</directory><targetPath>migrations</targetPath></resource>
     </resources>
     <plugins>

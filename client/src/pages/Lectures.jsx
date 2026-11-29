@@ -2,6 +2,7 @@ import toast from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
+import { learningResource } from "../data/learningResources";
 
 export default function Lectures() {
   const navigate = useNavigate();
@@ -84,7 +85,9 @@ useEffect(() => {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-          {roadmap.topics.map((topic, index) => (
+          {roadmap.topics.map((topic, index) => {
+            const video = learningResource(roadmap.career, topic);
+            return (
 
             <div
               key={index}
@@ -96,7 +99,7 @@ useEffect(() => {
               </div>
 
               <h3 className="text-xl font-bold mb-3">
-                {topic.title}
+                {video.displayTitle || topic.title}
               </h3>
 
               <p className="text-gray-600 mb-5">
@@ -106,7 +109,7 @@ useEffect(() => {
               <div className="flex flex-col gap-3">
 
                 <a
-                  href={topic.lectureUrl}
+                  href={video.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-red-600 hover:bg-red-700 text-white text-center py-3 rounded-xl font-bold"
@@ -145,7 +148,7 @@ useEffect(() => {
 
             </div>
 
-          ))}
+          );})}
 
         </div>
 

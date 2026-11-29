@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import API from '../configs/axios';
 
@@ -12,7 +12,10 @@ const tracks = [
 ];
 
 export default function Auth({ register = false }) {
-  const [details, setDetails] = useState({ name: '', email: '', password: '', career: '' });
+  const { state } = useLocation();
+  const [details, setDetails] = useState(() => ({
+    name: '', email: '', password: '', career: tracks.some(([name]) => name === state?.career) ? state.career : '',
+  }));
   const [selectingTrack, setSelectingTrack] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +54,7 @@ export default function Auth({ register = false }) {
   return (
     <main className="auth-page">
       <section className="auth-cover" aria-label="About CareerQuest">
-        <div className="cq-brand"><span className="cq-mark" aria-hidden="true" />CareerQuest</div>
+        <Link to="/" className="cq-brand"><span className="cq-mark" aria-hidden="true" />CareerQuest</Link>
         <div className="cover-intro">
           <h2>Your career<br />field guide<span>.</span></h2>
           <p>Choose a career track, build skills through daily practice, and see how far you’ve come.</p>
@@ -63,7 +66,7 @@ export default function Auth({ register = false }) {
       </section>
       <section className="auth-body">
         <div className="auth-form-wrap">
-          <div className="mobile-brand cq-brand"><span className="cq-mark" aria-hidden="true" />CareerQuest</div>
+          <Link to="/" className="mobile-brand cq-brand"><span className="cq-mark" aria-hidden="true" />CareerQuest</Link>
           <p className="eyebrow">{register ? 'Registration · Step ' + (selectingTrack ? '2' : '1') + ' of 2' : 'Student workspace'}</p>
           <h1>{register ? selectingTrack ? 'Pick your track' : 'Create an account' : 'Welcome back'}</h1>
           <p className="muted">{register ? selectingTrack ? 'Choose the roadmap you want to follow.' : 'Set up your profile to choose a career track.' : 'Sign in to continue your learning journey.'}</p>

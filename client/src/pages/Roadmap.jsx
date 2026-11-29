@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../configs/axios';
+import { learningResource } from '../data/learningResources';
 
 export default function Roadmap() {
   const [user, setUser] = useState(null);
@@ -164,12 +165,12 @@ export default function Roadmap() {
                     <div className="px-5 pb-5">
                       <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">📺 YouTube Resources</p>
                       <div className="flex flex-col gap-2">
-                        {lvl.resources.map((r, ri) => (
+                        {lvl.resources.map(resource => learningResource(user.career, resource)).map((r, ri) => (
                           <a key={ri} href={r.url} target="_blank" rel="noopener noreferrer"
                             className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-xl hover:border-teal-300 transition group">
                             <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">▶️</div>
                             <div className="flex-1">
-                              <p className="text-sm font-semibold text-gray-700 group-hover:text-teal-600">{r.title}</p>
+                              <p className="text-sm font-semibold text-gray-700 group-hover:text-teal-600">{r.displayTitle || r.title}</p>
                               <p className="text-xs text-gray-400">📺 {r.channel}</p>
                             </div>
                             <span className="text-xs text-teal-500 font-bold">Watch →</span>

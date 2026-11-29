@@ -4,9 +4,29 @@ Requires Python Playwright and Edge. Every API response is supplied by this test
 """
 import json
 import sys
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+
+def verify_public_home(page, origin):
+    page.goto(origin)
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Find your path")
+    page.get_by_role("button", name="DevOps Engineer").click()
+    expect(page.get_by_role("heading", name="Linux & Networking")).to_be_visible()
+    page.get_by_role("link", name="Choose this track").click()
+    page.get_by_label("Full name").fill("Preview Learner")
+    page.get_by_label("Email address").fill("preview@example.test")
+    page.get_by_label("Password").fill("preview-only")
+    page.get_by_role("button", name="Choose career track").click()
+    expect(page.get_by_role("radio", name="DevOps Engineer")).to_be_checked()
+    page.set_viewport_size({"width": 320, "height": 720})
+    page.goto(origin)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role("link", name="Sign in").click()
+    expect(page).to_have_url(origin + "/login")
+    page.set_viewport_size({"width": 1280, "height": 800})
 
 
 def verify(page, origin):
@@ -16,6 +36,9 @@ def verify(page, origin):
     profile = {"career": career, "level": 1, "xp": 0, "completedTasks": []}
     posts = []
     console_errors = []
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "src/data/roadmap.json").read_text(encoding="utf8"))
+    video = catalog[career][0]["resources"][0]
+    stale_video = {"title": video["title"], "url": "https://example.test/retired", "channel": "Previous publisher"}
 
     def respond(route):
         path = urlsplit(route.request.url).path
@@ -23,7 +46,10 @@ def verify(page, origin):
         if path.endswith("/xp/dashboard"):
             data = profile
         elif "/roadmaps/" in path:
-            data = {"levels": [{"title": "Foundations", "level": 1, "xp": 0, "tasks": tasks, "resources": []}]}
+            data = {
+                "levels": [{"title": "Foundations", "level": 1, "xp": 0, "tasks": tasks, "resources": [stale_video]}],
+                "roadmap": {"career": career, "topics": [{"title": video["title"], "lectureUrl": stale_video["url"]}]},
+            }
         elif path.endswith("/xp/complete-task"):
             key = route.request.post_data_json["taskKey"]
             posts.append(key)
@@ -48,6 +74,7 @@ def verify(page, origin):
     page.on("console", lambda message: console_errors.append(message) if message.type == "error" else None)
     page.goto(origin + "/roadmap")
     page.get_by_text("Foundations", exact=True).click()
+    expect(page.locator("a").filter(has_text=video["channel"])).to_have_attribute("href", video["url"])
     first = page.get_by_role("button", name="First task")
     first.evaluate("(button) => { button.click(); button.click(); }")
     expect(first).to_be_disabled()
@@ -62,6 +89,8 @@ def verify(page, origin):
     expect(page.get_by_text("160 / 400 XP")).to_be_visible()
     expect(second).to_be_disabled()
     assert posts == ["level-0-task-0", "level-0-task-1"]
+    page.goto(origin + "/lectures")
+    expect(page.get_by_role("link", name="Watch Lecture")).to_have_attribute("href", video["url"])
     page.goto(origin + "/resume")
     expect(page.get_by_text("Upload Your Resume", exact=True)).to_be_visible()
     page.goto(origin + "/jobs")
@@ -89,4 +118,7 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="msedge") as browser:
             with browser.new_context() as context:
-                verify(context.new_page(), sys.argv[1].rstrip("/"))
+                page = context.new_page()
+                origin = sys.argv[1].rstrip("/")
+                verify_public_home(page, origin)
+                verify(page, origin)
