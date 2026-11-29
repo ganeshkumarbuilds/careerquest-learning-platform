@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
@@ -79,9 +80,9 @@ export default function Internships() {
                 onClick={async () => {
                   try {
                     const { data } = await API.post("/xp/apply-internship", { internshipId: internship._id });
-                    alert(`+${data.earned} XP awarded`);
+                    toast.success(`+${data.earned} XP awarded`);
                   } catch (error) {
-                    alert(error.response?.data?.msg || "Unable to save internship progress");
+                    toast.error(error.response?.data?.msg || "Unable to save internship progress");
                   }
                 }}
                 className="inline-block bg-green-600 text-white px-5 py-3 rounded-xl font-bold">

@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
@@ -28,7 +29,7 @@ export default function Certificate() {
       pdf.addImage(canvas, "PNG", (297 - width) / 2, (210 - height) / 2, width, height);
       pdf.save(`CareerQuest-Certificate-${user.name}.pdf`);
     } catch {
-      alert("Unable to download your certificate. Please retry.");
+      toast.error("Unable to download your certificate. Please retry.");
     }
   };
 

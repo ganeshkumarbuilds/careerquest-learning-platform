@@ -9,6 +9,7 @@ server/.env
 # Build files
 dist/
 build/
+target/
 
 # Logs
 *.log

@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useEffect, useState } from 'react';
 import API from '../configs/axios';
 import { useNavigate } from 'react-router-dom';
@@ -45,7 +46,7 @@ export default function Resume() {
   const handleFile = (f) => {
     if (!f || loading) return;
     if (!/\.(pdf|docx?|txt)$/i.test(f.name) || f.size > 5 * 1024 * 1024) {
-      alert("Select a PDF, Word, or TXT document up to 5 MB.");
+      toast.error("Select a PDF, Word, or TXT document up to 5 MB.");
       return;
     }
     setFile(f);
@@ -96,7 +97,7 @@ export default function Resume() {
       setAnalysis({ foundKeywords, missingKeywords, sections, keywordScore, sectionScore, lengthScore });
       await API.post("/missions/activity", { type: "resume", score: totalScore });
     } catch (error) {
-      alert(error.response?.data?.msg || error.message);
+      toast.error(error.response?.data?.msg || error.message);
     } finally {
       setLoading(false);
     }
@@ -169,7 +170,7 @@ export default function Resume() {
                 <button
                   onClick={analyzeResume}
                   disabled={loading}
-                  className="w-full mt-5 bg-gradient-to-br from bg-indigo-400 to-purple-400 hover:bg-indigo-600 text-white font-bold rounded-xl py-4 text-sm transition cursor-pointer disabled:opacity-40"
+                  className="w-full mt-5 bg-indigo-600 hover:bg-indigo-600 text-white font-bold rounded-xl py-4 text-sm transition cursor-pointer disabled:opacity-40"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">

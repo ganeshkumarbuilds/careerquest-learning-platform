@@ -2,14 +2,15 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const { once } = require("node:events");
+const { spawn, spawnSync } = require("node:child_process");
+const path = require("node:path");
 const db = require("../config/db");
 const testDatabase = require("../test-support/database");
 const { jsPDF } = require("jspdf");
 const Mission = require("../models/DailyMission");
 const Internship = require("../models/Internship");
 const Job = require("../models/Job");
-const quizzes = require("../data/quiz");
-const { recordActivity } = require("../progress");
+const quizzes = require("../src/main/resources/catalog/quiz.json");
 
 let closeDatabase, api, provider, url, token, userId;
 let aiReply = "";
@@ -35,9 +36,31 @@ before(async () => {
   process.env.JWT_SECRET = "integration-test-secret";
   process.env.GROQ_API_KEY = "integration-test-key";
   process.env.GROQ_BASE_URL = "http://127.0.0.1:" + provider.address().port;
-  api = require("../server").listen(0, "127.0.0.1");
-  await once(api, "listening");
-  url = "http://127.0.0.1:" + api.address().port;
+  const schema = (await db.query("SELECT current_schema() AS name")).rows[0].name;
+  assert.match(schema, /^test_[a-f0-9]{24}$/);
+  const target = new URL(process.env.TEST_DATABASE_URL);
+  target.searchParams.set("currentSchema", schema);
+  // Windows may resolve java to a launcher shim. Own the JVM process itself
+  // so teardown also closes its pipes and PostgreSQL connections.
+  const settings = spawnSync("java", ["-XshowSettings:properties", "-version"], { encoding: "utf8" });
+  const javaHome = settings.stderr?.match(/^\s*java\.home = (.+)$/m)?.[1].trim();
+  assert.ok(javaHome, "Java runtime is required");
+  const java = path.join(javaHome, "bin", process.platform === "win32" ? "java.exe" : "java");
+  api = spawn(java, ["-jar", path.join(__dirname, "../target/careerquest-1.0.0.jar")], {
+    env: { ...process.env, DATABASE_URL: target.href, PORT: "0", SERVER_ADDRESS: "127.0.0.1" },
+    windowsHide: true, stdio: ["ignore", "pipe", "inherit"],
+  });
+  url = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error("Java API startup timed out")), 60000);
+    let output = "";
+    api.stdout.on("data", chunk => {
+      output = (output + chunk).slice(-8192);
+      const match = output.match(/Tomcat started on port (\d+)/);
+      if (match) { clearTimeout(timer); resolve("http://127.0.0.1:" + match[1]); }
+    });
+    api.once("error", error => { clearTimeout(timer); reject(error); });
+    api.once("exit", code => { clearTimeout(timer); reject(Error("Java API exited: " + code)); });
+  });
   const result = await request("/auth/register", {
     name: "Test Learner", email: "learner@example.test", password: "test-password",
     career: "AI/ML Engineer",
@@ -48,9 +71,15 @@ before(async () => {
 });
 
 after(async () => {
-  for (const server of [api, provider]) {
-    if (server) await new Promise(resolve => server.close(resolve));
+  if (api && api.exitCode === null && api.pid) {
+    const stopped = once(api, "exit");
+    api.kill();
+    await stopped;
   }
+  if (provider) await new Promise(resolve => {
+    provider.close(resolve);
+    provider.closeAllConnections();
+  });
   if (closeDatabase) await closeDatabase();
 });
 
@@ -210,31 +239,6 @@ test("certificate recognizes legacy lecture keys and excludes credentials", asyn
   assert.equal(data.user.password, undefined);
 });
 
-test("streak and daily rewards reset on UTC calendar boundaries", () => {
-  const user = { xp: 0, badges: [], name: "Reader", lastActiveDate: new Date("2026-01-01T23:59:00Z"), streak: 3 };
-  const missions = [{ _id: "q", missionType: "quiz", xpReward: 50 }];
-  const nextDay = new Date("2026-01-02T00:01:00Z");
-  assert.equal(recordActivity(user, "quiz", 150, missions, nextDay), 250);
-  assert.equal(user.streak, 4);
-  assert.equal(recordActivity(user, "quiz", 0, missions, nextDay), 0);
-  assert.equal(recordActivity(user, "quiz", 0, missions, new Date("2026-01-05T00:01:00Z")), 100);
-  assert.equal(user.streak, 1);
-});
-
-test("XP crosses each level threshold exactly once and caps at level seven", () => {
-  const tiers = [0, 400, 900, 1800, 3000, 4500, 6500];
-  for (const [index, threshold] of tiers.entries()) {
-    const user = { xp: Math.max(0, threshold - 1), badges: [], streak: 0 };
-    recordActivity(user, "lecture", 0, []);
-    assert.equal(user.level, Math.max(1, index));
-    recordActivity(user, "lecture", 1, []);
-    assert.equal(user.level, index + 1);
-  }
-  const user = { xp: 6500, badges: [], streak: 0 };
-  recordActivity(user, "lecture", 10000, []);
-  assert.equal(user.level, 7);
-});
-
 test("catalog upserts preserve IDs, ordering, and API field shapes", async () => {
   const role = { career: "AI/ML Engineer", title: "Zeta", company: "Other", applyLink: "https://example.test" };
   for (const [model, route] of [[Job, "/jobs"], [Internship, "/internships"]]) {
@@ -281,6 +285,11 @@ test("concurrent registration retains one bcrypt account and rejected tokens can
   const user = await db.models().users.findOne({ where: { email: form.email } });
   assert.ok(await require("bcryptjs").compare(form.password, user.password));
   const jwt = require("jsonwebtoken");
+  const legacyToken = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+  assert.equal((await request("/xp/dashboard", undefined, legacyToken)).status, 200);
+  const legacyPassword = await require("bcryptjs").hash("legacy-password", 10);
+  await db.query("UPDATE users SET password = $1 WHERE _id = $2", [legacyPassword, user._id]);
+  assert.equal((await request("/auth/login", { email: form.email, password: "legacy-password" })).status, 200);
   for (const token of [
     jwt.sign({ id: user._id }, "incorrect-key"),
     jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: -1 }),

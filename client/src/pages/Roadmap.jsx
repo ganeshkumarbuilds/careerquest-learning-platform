@@ -114,12 +114,12 @@ export default function Roadmap() {
             const allDone = lvl.tasks.every((_, ti) => isDone(idx, ti));
 
             return (
-              <div key={lvl.level} className={`bg-indigo-500 rounded-2xl  hover:bg-indigo-600 border shadow-sm overflow-hidden transition-all
-                ${isCurrent ? 'border-pink-300 shadow-pink-100' : 'border-gray-100'}
+              <div key={lvl.level} className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all
+                ${isCurrent ? 'border-emerald-400' : 'border-gray-100'}
                 ${!unlocked ? 'opacity-50' : ''}`}>
 
-                <div onClick={() => unlocked && setExpanded(isOpen ? null : idx)}
-                  className={`flex items-center gap-4 p-5 ${unlocked ? 'cursor-pointer ' : 'cursor-not-allowed'} transition`}>
+                <button type="button" disabled={!unlocked} aria-expanded={isOpen && unlocked} onClick={() => setExpanded(isOpen ? null : idx)}
+                  className={`w-full text-left flex items-center gap-4 p-5 ${unlocked ? 'cursor-pointer ' : 'cursor-not-allowed'} transition`}>
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-black flex-shrink-0
                     ${allDone ? 'bg-green-100 text-green-600' : unlocked ? 'bg-pink-100 text-pink-600' : 'bg-gray-100 text-gray-400'}`}>
                     {unlocked ? (allDone ? '✓' : lvl.level) : '🔒'}
@@ -136,7 +136,7 @@ export default function Roadmap() {
                     <p className="text-xs font-bold text-pink-500">{lvl.xp} XP</p>
                     {unlocked && <p className="text-gray-800 font-semibold text-lg">{isOpen ? '▲' : '▼'}</p>}
                   </div>
-                </div>
+                </button>
 
                 {isOpen && unlocked && (
                   <div className="border-t border-gray-100 bg-gray-50">

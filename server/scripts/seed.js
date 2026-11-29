@@ -1,6 +1,6 @@
 const db = require("../config/db");
 const logError = require("../config/log-error");
-const levels = require("../data/roadmap");
+const levels = require("../src/main/resources/catalog/roadmap.json");
 const listingKey = ["career", "company", "title"];
 const catalogs = {
   jobs: { rows: require("../seedJobs"), key: listingKey },

@@ -1,168 +1,64 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { Fragment, useSyncExternalStore } from "react";
+import { Toaster } from 'react-hot-toast';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, Link, useNavigate } from 'react-router-dom';
+import { useSyncExternalStore } from 'react';
+import Auth from './pages/Auth';
+import Dashboard from './pages/Dashboard';
+import Roadmap from './pages/Roadmap';
+import Quiz from './pages/Quiz';
+import Leaderboard from './pages/Leaderboard';
+import Badges from './pages/Badges';
+import Lectures from './pages/Lectures';
+import Resume from './pages/Resume';
+import Jobs from './pages/Jobs';
+import CareerAdvisor from './pages/CareerAdvisor';
+import AIQuiz from './pages/AIQuiz';
+import MockInterview from './pages/MockInterview';
+import Internships from './pages/Internships';
+import DailyMissions from './pages/DailyMissions';
+import Certificate from './pages/Certificate';
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
-import Roadmap from "./pages/Roadmap";
-import Quiz from "./pages/Quiz";
-import Leaderboard from "./pages/Leaderboard";
-import Badges from "./pages/Badges";
-import Lectures from "./pages/Lectures";
-import Resume from "./pages/Resume";
-import Jobs from "./pages/Jobs";
+const pages = {
+  dashboard: Dashboard, roadmap: Roadmap, missions: DailyMissions, lectures: Lectures,
+  quiz: Quiz, leaderboard: Leaderboard, badges: Badges, certificate: Certificate,
+  resume: Resume, jobs: Jobs, internships: Internships, 'career-advisor': CareerAdvisor,
+  'ai-quiz': AIQuiz, 'mock-interview': MockInterview,
+};
 
-import CareerAdvisor from "./pages/CareerAdvisor";
-import AIQuiz from "./pages/AIQuiz";
-import MockInterview from "./pages/MockInterview";
-import Internships from "./pages/Internships";
-import DailyMissions from "./pages/DailyMissions";
-import Certificate from "./pages/Certificate";
-
-
-function subscribeToSession(notify) {
-  window.addEventListener("storage", notify);
-  return () => window.removeEventListener("storage", notify);
+function subscribe(notify) {
+  window.addEventListener('storage', notify);
+  return () => window.removeEventListener('storage', notify);
 }
 
-const ProtectedRoute = ({ children }) => {
-  const token = useSyncExternalStore(subscribeToSession, () => localStorage.getItem("token"));
-  return token ? <Fragment key={token}>{children}</Fragment> : <Navigate to="/login" replace />;
-};
+function Workspace() {
+  const token = useSyncExternalStore(subscribe, () => localStorage.getItem('token'));
+  const navigate = useNavigate();
+  if (!token) return <Navigate to="/login" replace />;
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login', { replace: true });
+  }
+  return (
+    <div className="workspace" key={token}>
+      <header className="workspace-header">
+        <div className="header-inner">
+          <Link to="/dashboard" className="cq-brand"><span className="cq-mark" aria-hidden="true" />CareerQuest</Link>
+          <nav aria-label="Workspace"><Link to="/dashboard">Dashboard</Link><button onClick={logout}>Sign out</button></nav>
+        </div>
+      </header>
+      <main><Outlet /></main>
+      <Toaster position="bottom-center" toastOptions={{ duration: 4200 }} />
+    </div>
+  );
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-
-        {/* Default Route */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
-
-        {/* Auth */}
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-        <Route
-  path="/certificate"
-  element={<ProtectedRoute><Certificate /></ProtectedRoute>}
-/>
-
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-
-        {/* Dashboard */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/missions" element={<ProtectedRoute><DailyMissions /></ProtectedRoute>} />
-
-        {/* Learning */}
-        <Route
-          path="/roadmap"
-          element={
-            <ProtectedRoute>
-              <Roadmap />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/lectures"
-          element={
-            <ProtectedRoute>
-              <Lectures />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/quiz"
-          element={
-            <ProtectedRoute>
-              <Quiz />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Progress */}
-        <Route
-          path="/leaderboard"
-          element={
-            <ProtectedRoute>
-              <Leaderboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/internships" element={<ProtectedRoute><Internships /></ProtectedRoute>} />
-
-        <Route
-          path="/badges"
-          element={
-            <ProtectedRoute>
-              <Badges />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Resume */}
-        <Route
-          path="/resume"
-          element={
-            <ProtectedRoute>
-              <Resume />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* AI Features */}
-
-        <Route
-          path="/career-advisor"
-          element={
-            <ProtectedRoute>
-              <CareerAdvisor />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/ai-quiz"
-          element={
-            <ProtectedRoute>
-              <AIQuiz />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/mock-interview"
-          element={
-            <ProtectedRoute>
-              <MockInterview />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/jobs" element={<ProtectedRoute><Jobs /></ProtectedRoute>} />
-
-
-        {/* 404 */}
-        <Route
-          path="*"
-          element={<Navigate to="/dashboard" />}
-        />
-
-      </Routes>
-    </BrowserRouter>
+    <BrowserRouter><Routes>
+      <Route path="/login" element={<Auth key="login" />} />
+      <Route path="/register" element={<Auth key="register" register />} />
+      <Route element={<Workspace />}>{Object.entries(pages).map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}</Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes></BrowserRouter>
   );
 }

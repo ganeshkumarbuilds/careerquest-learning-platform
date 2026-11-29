@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
@@ -28,7 +29,7 @@ export default function MockInterview() {
       setAnswer("");
       setXpEarned(0);
     } catch {
-      alert("Failed to generate question");
+      toast.error("Failed to generate question");
     }
 
     setLoading(false);
@@ -36,7 +37,7 @@ export default function MockInterview() {
 
   const evaluateAnswer = async () => {
     if (!answer.trim()) {
-      alert("Please enter your answer");
+      toast.error("Please enter your answer");
       return;
     }
 
@@ -57,7 +58,7 @@ export default function MockInterview() {
 
       setXpEarned(data.earned);
     } catch {
-      alert("Evaluation failed");
+      toast.error("Evaluation failed");
     }
 
     setLoading(false);

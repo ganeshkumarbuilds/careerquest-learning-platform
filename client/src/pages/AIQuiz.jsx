@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
@@ -36,7 +37,7 @@ export default function AIQuiz() {
       setAnswers({});
       setScore(0);
     } catch {
-      alert("Failed to generate quiz");
+      toast.error("Failed to generate quiz");
     }
 
     setLoading(false);
@@ -51,7 +52,7 @@ export default function AIQuiz() {
       setScore(data.score);
       setSubmitted(true);
     } catch (error) {
-      alert(error.response?.data?.msg || "Unable to submit quiz");
+      toast.error(error.response?.data?.msg || "Unable to submit quiz");
     } finally {
       setLoading(false);
     }

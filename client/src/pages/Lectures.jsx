@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../configs/axios";
@@ -76,7 +77,7 @@ useEffect(() => {
             {roadmap.career}
           </h2>
 
-          <p className="text-blue-100">
+          <p className="text-slate-600">
             Watch lectures and earn XP
           </p>
         </div>
@@ -126,11 +127,11 @@ useEffect(() => {
                       );
 
                       setWatched(data.completedTasks);
-                      alert(
+                      toast.success(
                         `🎉 ${topic.title} completed! +${data.earned} XP`
                       );
                     } catch {
-                      alert(
+                      toast.error(
                         "Failed to update XP"
                       );
                     }
